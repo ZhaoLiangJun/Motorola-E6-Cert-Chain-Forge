@@ -1,0 +1,21 @@
+[OK] python: 3.15.2 (tags/v3.15.2:5e58eaa, Oct 25 2026, 17:27:03) [MSC v.1951 64 bit (AMD64)]
+[OK] frozen: False
+[OK] cryptography import: 50.0.2
+[OK] RSA keygen + SHA1 sign: RSA 2048 bits, SHA1 sign = 256 B
+[OK] tkinter: 9.0
+[OK] official samples: root 943 B E=65537, leaf 1029 B, exts 4/4
+[OK] e6forge chain: root 943 B / leaf 1029 B; P×Q=N True; 链验签通过：域根公钥 → leaf 签名 / 链验签通过：HAB CA 公钥 → 域根签名 / 域根非自签（iss≠sub），符合 verifyPath 期望 / DER 长度：域根 943 B（官方 943 B）／leaf 1029 B（官方 1029 B）
+[OK] custom chain / clone / desktop: 自定义链 2 层；复刻 766 B；桌面模板问题 1 项
+[OK] registry sections: SysRegistry 196 B / SysMenuTree 84 B / SysMime 113 B / 分类 7
+[OK] desktop fields parse: 字段 12 个，Name=信安易卫士，Exec=MCleaner
+[OK] rsa-src signature check: raw_match=True standard_ok=True DigestInfo@221
+[OK] two entries pair check: fresh=True changed=True（两条目成对判定）
+[OK] chain store save/load: save/list/load=1 条，leaf 一致=True，find=True
+[OK] import external chain: 导入 EXT-162-6A6-A0686D3A，leaf 一致=True，域根=True
+[OK] chain rename/note/trash: 备注=给 MScreen 用 / 改名=MScreen-A / 回收=_trash / 列表剩余=0
+[OK] drag&drop module: windnd 可用，hook_dropfiles=True
+[OK] multi sign progress/cancel: 进度回调 2 次（[(0, 2), (1, 2)]）；按取消即停；重签 2 个
+[OK] encrypted key PEM: 加密私钥 1886 B（ENCRYPTED=True），解回 key_size=2048
+[OK] pfx make/read: pfx 2680 B，证书一致=True，私钥可读=True（bits=2048）
+[OK] exec precheck primitive: 默认 desktop=App/A.desktop Exec=A 包内有该程序=True
+[OK] independent signature verify: 公钥解签：FF×218 / 原件=True / 篡改=False

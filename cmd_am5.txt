@@ -1,0 +1,8 @@
+# 只读：确认用户级覆盖文件与运行状态
+find /ezxlocal -name "*MenuTree*"
+find /ezxlocal -name "*Registry*"
+find /ezxlocal -name "SysMime*"
+ls /usr/data_resource/preloadapps
+grep -c SysRegistry /usr/SYSqtapp/am/am
+grep -c SysMenuTree /usr/SYSqtapp/am/am
+ls /proc | grep -c "^[0-9]"

@@ -1,0 +1,33 @@
+[OK] 默认勾选沿用官方字节值
+[OK] ND_ORDER 25 个键
+[OK] 25 个键都有输入变量
+[OK] 默认 Name=信安易卫士
+[OK] Directory 用程序名
+[OK] 预览含 Type=2
+[OK] 预览含 Attribute=1
+[OK] 预览含 MassStorageStatus=1
+[OK] 预览含 LockEnabled=1
+[OK] 预览含 UserID=ezx
+[OK] 预览含 GroupID=ezx
+[OK] 预览含 Exec=MCleaner
+[OK] 预览含 Directory=MCleaner
+[OK] FileMgr 模板带 AppID
+[OK] FileMgr 带 AniIcon
+[OK] 未签名文本没有 EzXApp 键
+[OK] 缺两条时自动补齐
+[OK] 补齐的证书就是当前链 leaf
+[OK] 补齐的签名能验过
+[OK] SysRegistry 含 AniIcon = a.gif
+[OK] SysRegistry 含 Args = -q
+[OK] SysRegistry 含 Vendor = Beijing Mobile Security
+[OK] SysRegistry 含 OsVersion = 1
+[OK] SysRegistry 含 UserID = ezx
+[OK] SysRegistry 含 GroupID = ezx
+[OK] SysMime 段生成
+[OK] 检查清单无硬问题
+[OK] 检查项覆盖 AppID
+[OK] 通过行是绿色 tag
+[OK] 失败行是红色 tag
+[OK] 提示行是琥珀 tag
+[OK] 版本 v1.9
+总计 32 项，失败 0

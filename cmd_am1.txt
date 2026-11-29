@@ -1,0 +1,4 @@
+# 只读：列出 /usr/SYSqtapp 与 /usr/SYSqtapp/am
+ls -l /usr/SYSqtapp
+ls -l /usr/SYSqtapp/am
+ls -la /usr/SYSqtapp/am

@@ -1,0 +1,35 @@
+$ find /ezxlocal -name "*MenuTree*"
+[root] #
+
+$ find /ezxlocal -name "*Registry*"
+/ezxlocal/.system/java/RegistryFile.dat
+
+[root] #
+
+$ find /ezxlocal -name "SysMime*"
+[root] #
+
+$ ls /usr/data_resource/preloadapps
+ActionRegistrySysMime   SysRegistryqtapps
+
+SysMenuTreeSysPluginRegistry  javaapps
+
+[root] #
+
+$ grep -c SysRegistry /usr/SYSqtapp/am/am
+0
+
+[root] #
+
+$ grep -c SysMenuTree /usr/SYSqtapp/am/am
+0
+
+[root] #
+
+$ ls /proc | grep -c "^[0-9]"
+60
+
+[root] #
+
+saved: am5.log
+rc=0

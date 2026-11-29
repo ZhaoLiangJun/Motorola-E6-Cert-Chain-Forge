@@ -1,0 +1,4 @@
+OLD: ['是否同一张: 是', '用对方证书验本包签名: FAIL（私钥已更换）', '', '— 链验证 —', '域根      : CN=Manufacturer Domain EzX Native 162-1,OU=Mobile Devices,O=Motorola Inc,L=Libertyville,ST=Illinois,C=US（SHA1 797788B83256E10D327039B95355752E377AFE5D）', '链结论    : 包内证书由该域根签发']
+entries before stale: True 可执行文件已变更（InvalidSignature）
+entries after: False True
+DIR: C:\Users\ZHAOLI~1\AppData\Local\Temp\tmpn4cy6wsg

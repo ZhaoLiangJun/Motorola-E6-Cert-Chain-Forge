@@ -1,0 +1,35 @@
+
+  [OK]   版本 v1.4
+  [OK]   11 页签
+  [OK]   三套模板
+  [OK]   模板 IDE（真机 生效
+  [OK]   模板 IDE（真机 分隔符
+  [OK]   模板 IDE（真机 段头
+  [OK]   模板 IDE（真机 可校验
+  [OK]   模板 MScree 生效
+  [OK]   模板 MScree 分隔符
+  [OK]   模板 MScree 段头
+  [OK]   模板 MScree 可校验
+  [OK]   模板 FileMg 生效
+  [OK]   模板 FileMg 分隔符
+  [OK]   模板 FileMg 段头
+  [OK]   模板 FileMg 可校验
+  [OK]   自动填 Exec
+  [OK]   自动填 Name
+  [OK]   自动填文件名
+  [OK]   自动填图标
+  [OK]   不覆盖已填 Name
+  [OK]   配置往返
+  [OK]   坏配置不抛
+  [OK]   属性存在 var_dom
+  [OK]   属性存在 var_bits
+  [OK]   属性存在 var_serial
+  [OK]   属性存在 var_valid
+  [OK]   属性存在 var_out
+  [OK]   属性存在 var_dev_host
+  [OK]   属性存在 var_dev_port
+  [OK]   属性存在 var_dev_user
+  [OK]   属性存在 var_nd_tpl
+  [OK]   CLI 用法串存在
+  [OK]   CLI 输出键
+总计 33，失败 0

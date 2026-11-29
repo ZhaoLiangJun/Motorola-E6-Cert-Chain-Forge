@@ -1,0 +1,9 @@
+
+Name         Length
+----         ------
+cli4.txt          0
+st4.txt           0
+exesize2.txt     10
+
+
+True

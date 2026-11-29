@@ -1,0 +1,12 @@
+#!/bin/sh
+# 真机第二批：desktop 文件位置、安全配置、MMC 内容
+ls /usr
+ls -la /usr/setup
+ls -la /usr/securesetup
+cat /usr/securesetup/ezx_security.cfg
+ls -la /usr/data_resource
+ls -la /usr/data_resource/ezx 2>/dev/null || echo NO_EZX_DIR
+ls -la /usr/data_resource/ezx/desktop 2>/dev/null || echo NO_DESKTOP_DIR
+find /usr -name "*.desktop" 2>/dev/null
+ls -la /mmc/mmca1
+ls -la /ezxlocal/download

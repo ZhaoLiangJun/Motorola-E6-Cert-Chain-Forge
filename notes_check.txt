@@ -1,0 +1,16 @@
+== 1) 路径核对：cmsec / appwrite / certmgt / securesetup ==
+  CG37\.policy\_certmgt_domain.txt                                                           2497 B
+  CG43\usr\lib\ezx\lib\libezx-cmseccert.so                                                   104528 B
+
+== 2) 固件里带 EzXApp 键的 .desktop ==
+  合计 0 个 desktop 带 EzXApp 键
+
+== 3) 证书指纹分布 ==
+
+== 4) 二进制里的相关字符串 ==
+  appwrite           ×29  例：CG35.smg, CG36.smg, CG34\preloadapps\qtapps\cimplayer\CimPlayer
+  cmsec              ×50  例：CG41\preloadapps\qtapps\ifv\ifv-app, CG43\usr\lib\ezx\lib\libcertificates.so.1.0.0, CG43\usr\lib\ezx\lib\libezx-cmseccert.so
+  securesetup        ×6  例：CG43\etc\acpolicy.cfg, CG43\usr\lib\ezx\lib\libezx-cmseccert.so, CG43\usr\lib\ezx\lib\libezxappbase.so.1.0.0
+  _certmgt_domain    ×1  例：CG43\usr\lib\ezx\lib\libezx-cmseccert.so
+  certmgt            ×1  例：CG43\usr\lib\ezx\lib\libezx-cmseccert.so
+  _POLICY            ×2  例：CG43\usr\lib\ezx\lib\libezx-cmseccert.so, CG43\usr\lib\ezx\lib\libezxaid.so.1.0.0

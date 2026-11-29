@@ -1,0 +1,4 @@
+Type 4 | MediaPlayer | exec mediaplayer
+Type 3 | Y Portal | exec -
+Type 4 | Camcord | exec -
+Type 4 | DownloadManager | exec -

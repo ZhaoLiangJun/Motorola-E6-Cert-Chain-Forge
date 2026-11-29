@@ -1,0 +1,12 @@
+[11:21:51] start
+[11:21:51] imported
+[11:21:52] app built
+[11:21:53] chain diff ok
+[11:21:54] leaf key ok 1029 RSAPrivateKey
+[11:21:54] batch started
+[11:21:58] batch status: 批量重签：成功 0 / 失败 1 / files []
+[11:21:58] snapshots ['snap_192_168_16_2_20261119-111549.json', 'snap_192_168_16_2_20261119-112158.json']
+[11:21:58] snapshot diff ok
+[11:21:58] diag True
+[11:21:58] deploy dialog ok
+[11:21:59] done

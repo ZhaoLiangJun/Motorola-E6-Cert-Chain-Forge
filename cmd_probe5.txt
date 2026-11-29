@@ -1,0 +1,8 @@
+#!/sh
+cat /mmc/mmca1/.system/QTDownLoad/IDE/IDE.desktop
+echo "=== IDE dir ==="
+ls -la /mmc/mmca1/.system/QTDownLoad/IDE
+echo "=== QTDownLoad list ==="
+ls -la /ezxlocal/.system/QTDownLoad
+echo "=== MCleaner desktop ==="
+cat /mmc/mmca1/.system/QTDownLoad/MCleaner/MCleaner.desktop

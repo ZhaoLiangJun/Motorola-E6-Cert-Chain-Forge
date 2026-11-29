@@ -1,0 +1,11 @@
+#!/bin/sh
+# 真机只读取证：信任源 / 目录结构 / 挂载
+ls -la /usr/securesetup/.policy/
+cat /usr/securesetup/.policy/_certmgt_domain.txt
+ls -la /ezxlocal/cmsec/ 2>/dev/null || echo NO_CM_SEC_DIR
+ls -la /ezxlocal/.system 2>/dev/null || echo NO_SYSTEM_DIR
+ls -la /ezx_user
+ls -la /ezxlocal
+mount
+df
+cat /proc/cmdline

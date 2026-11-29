@@ -1,0 +1,182 @@
+统计: {'gotbase': 285, 'resolved': 851, 'unresolved_off': 1706}
+命中函数 140 个，字符串引用 709 条
+
+=== 关键命中 ===
+
+  _Z33J2ME_JAID_CheckPermissionViewablei  @0x422D9984
+      untrusted
+
+  _ZN17J2ME_JAID_Manager7installERbRiS1_S1_R7QStringS3_S3_S1_S3_  @0x422EB768
+      %05d
+      %05d,%05d
+      %s/.installingid
+      %s/.updatingid
+      .db
+      .idx
+      /Files
+      /Files/
+      /JAMInfo
+      /rms
+      Allowed
+      CLDC-1.0
+      CLDC-1.1
+      Cancel
+      Description
+      Dialog_Browser_Java.gif
+      Dialog_Question_Mark.gif
+      Domain
+      Forbidden
+      Installing application
+      Keep data from previous version?
+      MIDP-1.0
+      MIDP-2.0
+      MIDlet%05d
+      Name
+      Previous version
+      Remove
+      Signer
+      Size
+      TXT_RID_CONTENT_ICON_KEEP_DATA_FROM_PREVIOUS_VERSION
+      TXT_RID_CONTENT_ICON_THIS_APPLICATION_MAY_RECEIVE_DATA_AUTOMATICALLY_WHICH_MAY_COST_YOUR_MONEY_ACCEPT
+      TXT_RID_CONTENT_ICON_UNTRUSTED_APPLICATION_CONTINUE_TO_INSTALL
+      TXT_RID_CONTENT_MLINE_INSTALLING_APPLICATION
+      TXT_RID_CONTENT_MLINE_THIS_APPLICATION_WILL_NEED_TO_START_ITSELF_AUTOMATICALLY_TO_RECEIVE_INFORMATION_WHICH_MAY_COST_YOU_MONEY
+      TXT_RID_CONTENT_MLINE_UPDATING_APPLICATION
+      TXT_RID_CONTENT_SLINESCROLL_DOMAIN
+      TXT_RID_CONTENT_SLINESCROLL_SIGNER
+      TXT_RID_CONTENT_SLINESCROLL_TRUSTED_APPLICATION_CONTINUE_TO_INSTALL
+      TXT_RID_D1BUTTON_CANCEL
+      TXT_RID_D2BUTTON_CANCEL
+      TXT_RID_D2BUTTON_OK
+      TXT_RID_D2BUTTON_REMOVE
+      TXT_RID_D2BUTTON_UPDATE
+      TXT_RID_LABEL19_DESCRIPTION
+      TXT_RID_LABEL19_NAME
+      TXT_RID_LABEL19_PREVIOUS_VERSION
+      TXT_RID_LABEL19_SIZE
+      TXT_RID_LABEL19_UPDATED_VERSION
+      TXT_RID_LABEL19_VENDOR
+      This application may receive data automatically, which may cost your money. Accept?
+      This application will need to start itself automatically to receive information, which may cost you money. Is this OK?
+      Trusted application, continue to install?
+      Untrusted
+      Untrusted application, continue to install?
+      Update
+      Updated version
+      Updating application
+      Vendor
+      _bak
+      cp -r "
+      datagram
+      mv "
+      sms
+
+  _ZN18J2ME_JAID_Registry13parseRegistryEv  @0x422FB5D0
+      %s/registry.txt
+      ^AutoLaunchMode:
+      ^Connection-Profile:
+      ^DRM-Mode:
+      ^Delete-Notify:
+      ^Description:
+      ^Domain:
+      ^Is-Trusted:
+      ^Jad-Path:
+      ^Jar-Path:
+      ^Jar-URL:
+      ^MIDlet-%d:
+      ^MIDlet-Delete-Confirm:
+      ^MIDlet-Info-URL:
+      ^Mot-Data-Network:
+      ^Mot-Data-Space-Requirement:
+      ^Mot-JavaVM-Heapsize:
+      ^Mot-Midlet-URL:
+      ^Mot-Program-Space-Requirement:
+      ^Num-MIDlets:
+      ^Perm-Path:
+      ^Prefer-Connection-Profile:
+      ^ProtectMode:
+      ^Signer-Name:
+      ^Suite-Icon:
+
+  _ZN19AM_QtPackageManager14modifyDatabaseERK7QStringS2_RS0_  @0x4231B610
+      *.desktop
+      AniIcon
+      AppID
+      AppList
+      Args
+      Attribute
+      Daemon
+      Desktop Entry
+      Directory
+      Domain
+      Eraseable
+      Exec
+      FixedAllPosition
+      FixedPosition
+      GroupID
+      Icon
+      InstalledDate
+      JavaId
+      MassStorageStatus
+      MimeType
+      MpkgFile
+      Name
+      OsVersion
+      Shared
+      Size
+      Type
+      UserID
+      Visible
+      ezx
+
+  _ZN19AM_QtPackageManager7installERK7QStringN9AM_Global6DeviceE  @0x4231971C
+      AM/RegistryiMgr/Channel
+      Dialog_Error.gif
+      Install
+      InstallApp(int, QString, QString, int)
+      Installation failed. Package invalid.
+      Installing...
+      TXT_RID_CONTENT_ICON_INSTALLATION_FAILED_PACKAGE_INVALID
+      TXT_RID_CONTENT_ICON_INSTALLING
+      TXT_RID_D2BUTTON_OK
+      TXT_RID_MENU_INSTALL
+
+  _ZN19J2ME_SEC_Permission10doDisguiseEi  @0x42313D5C
+      MotorolaJ2me
+
+  _ZN21AM_JavaPackageManager16writeConfigEntryEP7ZConfigNS_16JPM_INSTALL_FLAGEN9AM  @0x42324A64
+      AppID
+      Args
+      Attribute
+      BigIcon
+      Daemon
+      Directory
+      Eraseable
+      Exec
+      FixedAllPosition
+      FixedPosition
+      GroupID
+      Icon
+      InstalledDate
+      JavaId
+      LockValue
+      MassStorageStatus
+      MpkgFile
+      Name
+      OsVersion
+      Rotation
+      Shared
+      Size
+      Type
+      UserID
+      Visible
+      ezx
+
+  _ZN22J2ME_SEC_DomainManager11genPathnameEv  @0x42312A10
+      /._hmac.txt
+      /._policy.txt
+      /.policy
+      /.timestamp
+      /_devdomain.txt
+      J2ME_POLICY_DIR
+      J2ME_SECURITY_DIR

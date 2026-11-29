@@ -1,0 +1,54 @@
+# ============ 私钥 / 证书：绝对不入库 ============
+# 工具生成的证链目录里含私钥（*.key.pem），公开仓库一律排除
+chains/
+dist/chains/
+output_demo/
+_tmptest/
+**/keys/
+*.key.pem
+*.pfx
+*.p12
+*.jks
+!**/certs/*.cer
+!**/certs/*.der
+
+# ============ 构建产物 ============
+build/
+dist/
+*.spec
+__pycache__/
+*.pyc
+*.pyo
+*.pyz
+*.pkg
+*.toc
+*.exe
+*.dll
+!**/_builddll/*.dll
+
+# ============ 运行期状态（含设备地址/密码/历史） ============
+config.json
+history.jsonl
+ui_state.json
+_ct.txt
+.e6certchain.json
+logs/
+*.bak.*
+
+# ============ 临时与备份 ============
+_backup/
+_backup_*.py
+patch_*.py
+fix_*.py
+_tmp.der
+_tmp/
+*.zip
+
+# ============ 运行日志（大量探测输出，体积大且无复用价值） ============
+*.log
+*.out
+
+# ============ 系统垃圾 ============
+Thumbs.db
+desktop.ini
+.DS_Store

@@ -1,0 +1,487 @@
+  0x41B0FCBC: push     {r4, r5, r6, r7, r8, sb, sl, fp, ip, lr}
+  0x41B0FCC0: ldr      sl, [pc, #0x774]   ; =0x00012D1C
+  0x41B0FCC4: ldr      sb, [pc, #0x774]   ; =0x000010B0
+  0x41B0FCC8: sub      sp, sp, #0x148
+  0x41B0FCCC: add      sl, pc, sl   ; BASE=0x41B229F0
+  0x41B0FCD0: ldr      r6, [sl, sb]   ;ERR
+  0x41B0FCD4: mov      r8, r0
+  0x41B0FCD8: mov      r4, r1
+  0x41B0FCDC: ldr      lr, [r6]
+  0x41B0FCE0: str      r2, [sp, #8]
+  0x41B0FCE4: cmp      lr, #0
+  0x41B0FCE8: beq      #0x41b10430
+  0x41B0FCEC: ldr      r3, [lr]
+  0x41B0FCF0: ldr      r1, [pc, #0x74c]   ; =0x00001138
+  0x41B0FCF4: add      fp, sp, #0x120
+  0x41B0FCF8: add      r3, r3, #1
+  0x41B0FCFC: str      r3, [lr]
+  0x41B0FD00: ldr      r2, [sl, r1]   ;ERR
+  0x41B0FD04: mov      ip, #7
+  0x41B0FD08: mov      r1, r4
+  0x41B0FD0C: mov      r3, #0x10
+  0x41B0FD10: mov      r0, fp
+  0x41B0FD14: str      ip, [sp]
+  0x41B0FD18: str      lr, [sp, #0x140]
+  0x41B0FD1C: bl       #0x41ae8d60   -> (plt)_ZN4QDirC1ERK7QStringS2_ii
+  0x41B0FD20: ldr      r3, [pc, #0x720]   ; =0x00000F0C
+  0x41B0FD24: add      r5, sp, #0x118
+  0x41B0FD28: add      r0, r8, #0x28
+  0x41B0FD2C: ldr      r1, [sl, r3]   ;ERR
+  0x41B0FD30: bl       #0x41ae9f60   -> (plt)_ZN7QStringaSEPKc
+  0x41B0FD34: mov      r0, r5
+  0x41B0FD38: mov      r1, fp
+  0x41B0FD3C: bl       #0x41aea2d8   -> (plt)_ZNK4QDir7absPathEv
+  0x41B0FD40: add      r0, r8, #0x24
+  0x41B0FD44: mov      r1, r5
+  0x41B0FD48: bl       #0x41ae95dc   -> (plt)_ZN7QStringaSERKS_
+  0x41B0FD4C: ldr      r0, [sp, #0x118]
+  0x41B0FD50: ldr      r3, [r0]
+  0x41B0FD54: sub      r3, r3, #1
+  0x41B0FD58: cmp      r3, #0
+  0x41B0FD5C: str      r3, [r0]
+  0x41B0FD60: bne      #0x41b0fd78
+  0x41B0FD64: ldr      r3, [r6]
+  0x41B0FD68: cmp      r0, r3
+  0x41B0FD6C: moveq    r3, #0
+  0x41B0FD70: streq    r3, [r6]
+  0x41B0FD74: bl       #0x41ae936c   -> (plt)_ZN11QStringData10deleteSelfEv
+  0x41B0FD78: ldr      r3, [pc, #0x6cc]   ; =0x00000F04
+  0x41B0FD7C: mov      r0, r5
+  0x41B0FD80: ldr      r1, [sl, r3]   ;ERR
+  0x41B0FD84: bl       #0x41ae9d68   -> (plt)_ZN7QStringC1EPKc
+  0x41B0FD88: add      r0, sp, #0x110
+  0x41B0FD8C: mov      r3, #2
+  0x41B0FD90: mvn      ip, #0
+  0x41B0FD94: mov      r1, fp
+  0x41B0FD98: mov      r2, r5
+  0x41B0FD9C: str      ip, [sp]
+  0x41B0FDA0: bl       #0x41aea170   -> (plt)_ZNK4QDir9entryListERK7QStringii
+  0x41B0FDA4: ldr      r0, [sp, #0x118]
+  0x41B0FDA8: ldr      r3, [r0]
+  0x41B0FDAC: sub      r3, r3, #1
+  0x41B0FDB0: cmp      r3, #0
+  0x41B0FDB4: str      r3, [r0]
+  0x41B0FDB8: bne      #0x41b0fdd4
+  0x41B0FDBC: ldr      r2, [sl, sb]   ;ERR
+  0x41B0FDC0: ldr      r3, [r2]
+  0x41B0FDC4: cmp      r0, r3
+  0x41B0FDC8: moveq    r3, #0
+  0x41B0FDCC: streq    r3, [r2]
+  0x41B0FDD0: bl       #0x41ae936c   -> (plt)_ZN11QStringData10deleteSelfEv
+  0x41B0FDD4: ldr      r4, [sp, #0x110]
+  0x41B0FDD8: ldr      r3, [r4, #8]
+  0x41B0FDDC: mov      r7, r4
+  0x41B0FDE0: cmp      r3, #1
+  0x41B0FDE4: beq      #0x41b0fee4
+  0x41B0FDE8: ldr      r3, [r4]
+  0x41B0FDEC: sub      r3, r3, #1
+  0x41B0FDF0: cmp      r3, #0
+  0x41B0FDF4: str      r3, [r4]
+  0x41B0FDF8: bne      #0x41b0fea0
+  0x41B0FDFC: ldr      r5, [r4, #4]
+  0x41B0FE00: ldr      r4, [r5]
+  0x41B0FE04: cmp      r4, r5
+  0x41B0FE08: beq      #0x41b0fe58
+  0x41B0FE0C: mov      r8, #0
+  0x41B0FE10: ldr      r0, [r4, #8]
+  0x41B0FE14: ldr      r6, [r4]
+  0x41B0FE18: ldr      r3, [r0]
+  0x41B0FE1C: sub      r3, r3, #1
+  0x41B0FE20: cmp      r3, #0
+  0x41B0FE24: str      r3, [r0]
+  0x41B0FE28: bne      #0x41b0fe40
+  0x41B0FE2C: ldr      r2, [sl, sb]   ;ERR
+  0x41B0FE30: ldr      r3, [r2]
+  0x41B0FE34: cmp      r0, r3
+  0x41B0FE38: streq    r8, [r2]
+  0x41B0FE3C: bl       #0x41ae936c   -> (plt)_ZN11QStringData10deleteSelfEv
+  0x41B0FE40: mov      r0, r4
+  0x41B0FE44: bl       #0x41ae8fc4   -> (plt)_ZdlPv
+  0x41B0FE48: ldr      r5, [r7, #4]
+  0x41B0FE4C: mov      r4, r6
+  0x41B0FE50: cmp      r6, r5
+  0x41B0FE54: bne      #0x41b0fe10
+  0x41B0FE58: cmp      r5, #0
+  0x41B0FE5C: beq      #0x41b0fe98
+  0x41B0FE60: ldr      r0, [r5, #8]
+  0x41B0FE64: ldr      r3, [r0]
+  0x41B0FE68: sub      r3, r3, #1
+  0x41B0FE6C: cmp      r3, #0
+  0x41B0FE70: str      r3, [r0]
+  0x41B0FE74: bne      #0x41b0fe90
+  0x41B0FE78: ldr      r2, [sl, sb]   ;ERR
+  0x41B0FE7C: ldr      r3, [r2]
+  0x41B0FE80: cmp      r0, r3
+  0x41B0FE84: moveq    r3, #0
+  0x41B0FE88: streq    r3, [r2]
+  0x41B0FE8C: bl       #0x41ae936c   -> (plt)_ZN11QStringData10deleteSelfEv
+  0x41B0FE90: mov      r0, r5
+  0x41B0FE94: bl       #0x41ae8fc4   -> (plt)_ZdlPv
+  0x41B0FE98: mov      r0, r7
+  0x41B0FE9C: bl       #0x41ae8fc4   -> (plt)_ZdlPv
+  0x41B0FEA0: mov      r0, fp
+  0x41B0FEA4: bl       #0x41ae9b4c   -> (plt)_ZN4QDirD1Ev
+  0x41B0FEA8: ldr      r0, [sp, #0x140]
+  0x41B0FEAC: ldr      r3, [r0]
+  0x41B0FEB0: sub      r3, r3, #1
+  0x41B0FEB4: cmp      r3, #0
+  0x41B0FEB8: str      r3, [r0]
+  0x41B0FEBC: bne      #0x41b0fed8
+  0x41B0FEC0: ldr      r2, [sl, sb]   ;ERR
+  0x41B0FEC4: ldr      r3, [r2]
+  0x41B0FEC8: cmp      r0, r3
+  0x41B0FECC: moveq    r3, #0
+  0x41B0FED0: streq    r3, [r2]
+  0x41B0FED4: bl       #0x41ae936c   -> (plt)_ZN11QStringData10deleteSelfEv
+  0x41B0FED8: mov      r0, #1
+  0x41B0FEDC: add      sp, sp, #0x148
+  0x41B0FEE0: pop      {r4, r5, r6, r7, r8, sb, sl, fp, ip, pc}
+  0x41B0FEE4: ldr      r3, [r4]
+  0x41B0FEE8: cmp      r3, #1
+  0x41B0FEEC: bhi      #0x41b10404
+  0x41B0FEF0: ldr      r3, [r4, #4]
+  0x41B0FEF4: add      r6, sp, #0x140
+  0x41B0FEF8: mov      r0, r6
+  0x41B0FEFC: ldr      r1, [r3]
+  0x41B0FF00: add      r1, r1, #8
+  0x41B0FF04: bl       #0x41ae95dc   -> (plt)_ZN7QStringaSERKS_
+  0x41B0FF08: ldr      r3, [sp, #0x140]
+  0x41B0FF0C: ldr      r2, [r3, #4]
+  0x41B0FF10: cmp      r2, #0
+  0x41B0FF14: movne    r4, #0
+  0x41B0FF18: moveq    r4, #1
+  0x41B0FF1C: cmp      r4, #0
+  0x41B0FF20: beq      #0x41b0ff9c
+  0x41B0FF24: ldr      r7, [sp, #0x110]
+  0x41B0FF28: ldr      r3, [r7]
+  0x41B0FF2C: sub      r3, r3, #1
+  0x41B0FF30: cmp      r3, #0
+  0x41B0FF34: str      r3, [r7]
+  0x41B0FF38: bne      #0x41b0fea0
+  0x41B0FF3C: ldr      r5, [r7, #4]
+  0x41B0FF40: ldr      r4, [r5]
+  0x41B0FF44: cmp      r4, r5
+  0x41B0FF48: beq      #0x41b0fe58
+  0x41B0FF4C: mov      r8, #0
+  0x41B0FF50: ldr      r0, [r4, #8]
+  0x41B0FF54: ldr      r6, [r4]
+  0x41B0FF58: ldr      r3, [r0]
+  0x41B0FF5C: sub      r3, r3, #1
+  0x41B0FF60: cmp      r3, #0
+  0x41B0FF64: str      r3, [r0]
+  0x41B0FF68: bne      #0x41b0ff80
+  0x41B0FF6C: ldr      r2, [sl, sb]   ;ERR
+  0x41B0FF70: ldr      r3, [r2]
+  0x41B0FF74: cmp      r0, r3
+  0x41B0FF78: streq    r8, [r2]
+  0x41B0FF7C: bl       #0x41ae936c   -> (plt)_ZN11QStringData10deleteSelfEv
+  0x41B0FF80: mov      r0, r4
+  0x41B0FF84: bl       #0x41ae8fc4   -> (plt)_ZdlPv
+  0x41B0FF88: ldr      r5, [r7, #4]
+  0x41B0FF8C: mov      r4, r6
+  0x41B0FF90: cmp      r6, r5
+  0x41B0FF94: bne      #0x41b0ff50
+  0x41B0FF98: b        #0x41b0fe58   -> 0x41B0FE58
+  0x41B0FF9C: ldr      r3, [pc, #0x4ac]   ; =0x00000F08
+  0x41B0FFA0: mov      r0, r5
+  0x41B0FFA4: ldr      r1, [sl, r3]   ;ERR
+  0x41B0FFA8: bl       #0x41ae9d68   -> (plt)_ZN7QStringC1EPKc
+  0x41B0FFAC: mov      r0, r6
+  0x41B0FFB0: mov      r1, r4
+  0x41B0FFB4: mov      r2, r5
+  0x41B0FFB8: bl       #0x41ae9924   -> (plt)_ZN7QString6insertEjRKS_
+  0x41B0FFBC: ldr      r0, [sp, #0x118]
+  0x41B0FFC0: ldr      r3, [r0]
+  0x41B0FFC4: sub      r3, r3, #1
+  0x41B0FFC8: cmp      r3, #0
+  0x41B0FFCC: str      r3, [r0]
+  0x41B0FFD0: bne      #0x41b0ffe8
+  0x41B0FFD4: ldr      r2, [sl, sb]   ;ERR
+  0x41B0FFD8: ldr      r3, [r2]
+  0x41B0FFDC: cmp      r0, r3
+  0x41B0FFE0: streq    r4, [r2]
+  0x41B0FFE4: bl       #0x41ae936c   -> (plt)_ZN11QStringData10deleteSelfEv
+  0x41B0FFE8: mov      r1, fp
+  0x41B0FFEC: mov      r0, r5
+  0x41B0FFF0: bl       #0x41aea2d8   -> (plt)_ZNK4QDir7absPathEv
+  0x41B0FFF4: mov      r0, r6
+  0x41B0FFF8: mov      r1, #0
+  0x41B0FFFC: mov      r2, r5
+  0x41B10000: bl       #0x41ae9924   -> (plt)_ZN7QString6insertEjRKS_
+  0x41B10004: ldr      r0, [sp, #0x118]
+  0x41B10008: ldr      r3, [r0]
+  0x41B1000C: sub      r3, r3, #1
+  0x41B10010: cmp      r3, #0
+  0x41B10014: str      r3, [r0]
+  0x41B10018: bne      #0x41b10034
+  0x41B1001C: ldr      r2, [sl, sb]   ;ERR
+  0x41B10020: ldr      r3, [r2]
+  0x41B10024: cmp      r0, r3
+  0x41B10028: moveq    r3, #0
+  0x41B1002C: streq    r3, [r2]
+  0x41B10030: bl       #0x41ae936c   -> (plt)_ZN11QStringData10deleteSelfEv
+  0x41B10034: mov      r7, #0
+  0x41B10038: add      r4, sp, #0x10
+  0x41B1003C: add      ip, sp, #0xc
+  0x41B10040: mov      r2, r4
+  0x41B10044: mov      r3, r7
+  0x41B10048: mov      r0, r8
+  0x41B1004C: mov      r1, r6
+  0x41B10050: str      ip, [sp]
+  0x41B10054: str      r7, [sp, #0xc]
+  0x41B10058: bl       #0x41ae8e44   -> (plt)_ZN18AM_SecurityManager14verifySecurityERK7QStringPcPiS4_
+  0x41B1005C: mov      r1, r4
+  0x41B10060: mov      r8, r0
+  0x41B10064: mov      r0, r5
+  0x41B10068: bl       #0x41ae9d68   -> (plt)_ZN7QStringC1EPKc
+  0x41B1006C: ldr      r0, [sp, #8]
+  0x41B10070: mov      r1, r5
+  0x41B10074: bl       #0x41ae95dc   -> (plt)_ZN7QStringaSERKS_
+  0x41B10078: cmp      r8, r7
+  0x41B1007C: bne      #0x41b102dc
+  0x41B10080: ldr      r3, [sp, #0xc]
+  0x41B10084: cmp      r3, #1
+  0x41B10088: bne      #0x41b101b4
+  0x41B1008C: ldr      r0, [sp, #0x118]
+  0x41B10090: ldr      r3, [r0]
+  0x41B10094: sub      r3, r3, #1
+  0x41B10098: cmp      r3, r7
+  0x41B1009C: str      r3, [r0]
+  0x41B100A0: bne      #0x41b100b8
+  0x41B100A4: ldr      r2, [sl, sb]   ;ERR
+  0x41B100A8: ldr      r3, [r2]
+  0x41B100AC: cmp      r0, r3
+  0x41B100B0: streq    r8, [r2]
+  0x41B100B4: bl       #0x41ae936c   -> (plt)_ZN11QStringData10deleteSelfEv
+  0x41B100B8: ldr      r7, [sp, #0x110]
+  0x41B100BC: ldr      r3, [r7]
+  0x41B100C0: sub      r3, r3, #1
+  0x41B100C4: cmp      r3, #0
+  0x41B100C8: str      r3, [r7]
+  0x41B100CC: bne      #0x41b10174
+  0x41B100D0: ldr      r5, [r7, #4]
+  0x41B100D4: ldr      r4, [r5]
+  0x41B100D8: cmp      r4, r5
+  0x41B100DC: beq      #0x41b1012c
+  0x41B100E0: mov      r8, #0
+  0x41B100E4: ldr      r0, [r4, #8]
+  0x41B100E8: ldr      r6, [r4]
+  0x41B100EC: ldr      r3, [r0]
+  0x41B100F0: sub      r3, r3, #1
+  0x41B100F4: cmp      r3, #0
+  0x41B100F8: str      r3, [r0]
+  0x41B100FC: bne      #0x41b10114
+  0x41B10100: ldr      r2, [sl, sb]   ;ERR
+  0x41B10104: ldr      r3, [r2]
+  0x41B10108: cmp      r0, r3
+  0x41B1010C: streq    r8, [r2]
+  0x41B10110: bl       #0x41ae936c   -> (plt)_ZN11QStringData10deleteSelfEv
+  0x41B10114: mov      r0, r4
+  0x41B10118: bl       #0x41ae8fc4   -> (plt)_ZdlPv
+  0x41B1011C: ldr      r5, [r7, #4]
+  0x41B10120: mov      r4, r6
+  0x41B10124: cmp      r6, r5
+  0x41B10128: bne      #0x41b100e4
+  0x41B1012C: cmp      r5, #0
+  0x41B10130: beq      #0x41b1016c
+  0x41B10134: ldr      r0, [r5, #8]
+  0x41B10138: ldr      r3, [r0]
+  0x41B1013C: sub      r3, r3, #1
+  0x41B10140: cmp      r3, #0
+  0x41B10144: str      r3, [r0]
+  0x41B10148: bne      #0x41b10164
+  0x41B1014C: ldr      r2, [sl, sb]   ;ERR
+  0x41B10150: ldr      r3, [r2]
+  0x41B10154: cmp      r0, r3
+  0x41B10158: moveq    r3, #0
+  0x41B1015C: streq    r3, [r2]
+  0x41B10160: bl       #0x41ae936c   -> (plt)_ZN11QStringData10deleteSelfEv
+  0x41B10164: mov      r0, r5
+  0x41B10168: bl       #0x41ae8fc4   -> (plt)_ZdlPv
+  0x41B1016C: mov      r0, r7
+  0x41B10170: bl       #0x41ae8fc4   -> (plt)_ZdlPv
+  0x41B10174: mov      r0, fp
+  0x41B10178: bl       #0x41ae9b4c   -> (plt)_ZN4QDirD1Ev
+  0x41B1017C: ldr      r0, [sp, #0x140]
+  0x41B10180: ldr      r3, [r0]
+  0x41B10184: sub      r3, r3, #1
+  0x41B10188: cmp      r3, #0
+  0x41B1018C: str      r3, [r0]
+  0x41B10190: bne      #0x41b101ac
+  0x41B10194: ldr      r2, [sl, sb]   ;ERR
+  0x41B10198: ldr      r3, [r2]
+  0x41B1019C: cmp      r0, r3
+  0x41B101A0: moveq    r3, #0
+  0x41B101A4: streq    r3, [r2]
+  0x41B101A8: bl       #0x41ae936c   -> (plt)_ZN11QStringData10deleteSelfEv
+  0x41B101AC: mov      r0, #0
+  0x41B101B0: b        #0x41b0fedc   -> 0x41B0FEDC
+  0x41B101B4: ldr      r0, [sp, #0x118]
+  0x41B101B8: ldr      r3, [r0]
+  0x41B101BC: sub      r3, r3, #1
+  0x41B101C0: cmp      r3, #0
+  0x41B101C4: str      r3, [r0]
+  0x41B101C8: bne      #0x41b101e0
+  0x41B101CC: ldr      r2, [sl, sb]   ;ERR
+  0x41B101D0: ldr      r3, [r2]
+  0x41B101D4: cmp      r0, r3
+  0x41B101D8: streq    r8, [r2]
+  0x41B101DC: bl       #0x41ae936c   -> (plt)_ZN11QStringData10deleteSelfEv
+  0x41B101E0: ldr      r7, [sp, #0x110]
+  0x41B101E4: ldr      r3, [r7]
+  0x41B101E8: sub      r3, r3, #1
+  0x41B101EC: cmp      r3, #0
+  0x41B101F0: str      r3, [r7]
+  0x41B101F4: bne      #0x41b1029c
+  0x41B101F8: ldr      r5, [r7, #4]
+  0x41B101FC: ldr      r4, [r5]
+  0x41B10200: cmp      r4, r5
+  0x41B10204: beq      #0x41b10254
+  0x41B10208: mov      r8, #0
+  0x41B1020C: ldr      r0, [r4, #8]
+  0x41B10210: ldr      r6, [r4]
+  0x41B10214: ldr      r3, [r0]
+  0x41B10218: sub      r3, r3, #1
+  0x41B1021C: cmp      r3, #0
+  0x41B10220: str      r3, [r0]
+  0x41B10224: bne      #0x41b1023c
+  0x41B10228: ldr      r2, [sl, sb]   ;ERR
+  0x41B1022C: ldr      r3, [r2]
+  0x41B10230: cmp      r0, r3
+  0x41B10234: streq    r8, [r2]
+  0x41B10238: bl       #0x41ae936c   -> (plt)_ZN11QStringData10deleteSelfEv
+  0x41B1023C: mov      r0, r4
+  0x41B10240: bl       #0x41ae8fc4   -> (plt)_ZdlPv
+  0x41B10244: ldr      r5, [r7, #4]
+  0x41B10248: mov      r4, r6
+  0x41B1024C: cmp      r6, r5
+  0x41B10250: bne      #0x41b1020c
+  0x41B10254: cmp      r5, #0
+  0x41B10258: beq      #0x41b10294
+  0x41B1025C: ldr      r0, [r5, #8]
+  0x41B10260: ldr      r3, [r0]
+  0x41B10264: sub      r3, r3, #1
+  0x41B10268: cmp      r3, #0
+  0x41B1026C: str      r3, [r0]
+  0x41B10270: bne      #0x41b1028c
+  0x41B10274: ldr      r2, [sl, sb]   ;ERR
+  0x41B10278: ldr      r3, [r2]
+  0x41B1027C: cmp      r0, r3
+  0x41B10280: moveq    r3, #0
+  0x41B10284: streq    r3, [r2]
+  0x41B10288: bl       #0x41ae936c   -> (plt)_ZN11QStringData10deleteSelfEv
+  0x41B1028C: mov      r0, r5
+  0x41B10290: bl       #0x41ae8fc4   -> (plt)_ZdlPv
+  0x41B10294: mov      r0, r7
+  0x41B10298: bl       #0x41ae8fc4   -> (plt)_ZdlPv
+  0x41B1029C: mov      r0, fp
+  0x41B102A0: bl       #0x41ae9b4c   -> (plt)_ZN4QDirD1Ev
+  0x41B102A4: ldr      r0, [sp, #0x140]
+  0x41B102A8: ldr      r3, [r0]
+  0x41B102AC: sub      r3, r3, #1
+  0x41B102B0: cmp      r3, #0
+  0x41B102B4: str      r3, [r0]
+  0x41B102B8: bne      #0x41b102d4
+  0x41B102BC: ldr      r2, [sl, sb]   ;ERR
+  0x41B102C0: ldr      r3, [r2]
+  0x41B102C4: cmp      r0, r3
+  0x41B102C8: moveq    r3, #0
+  0x41B102CC: streq    r3, [r2]
+  0x41B102D0: bl       #0x41ae936c   -> (plt)_ZN11QStringData10deleteSelfEv
+  0x41B102D4: mov      r0, #0
+  0x41B102D8: b        #0x41b0fedc   -> 0x41B0FEDC
+  0x41B102DC: ldr      r0, [sp, #0x118]
+  0x41B102E0: ldr      r3, [r0]
+  0x41B102E4: sub      r3, r3, #1
+  0x41B102E8: cmp      r3, #0
+  0x41B102EC: str      r3, [r0]
+  0x41B102F0: bne      #0x41b10308
+  0x41B102F4: ldr      r2, [sl, sb]   ;ERR
+  0x41B102F8: ldr      r3, [r2]
+  0x41B102FC: cmp      r0, r3
+  0x41B10300: streq    r7, [r2]
+  0x41B10304: bl       #0x41ae936c   -> (plt)_ZN11QStringData10deleteSelfEv
+  0x41B10308: ldr      r7, [sp, #0x110]
+  0x41B1030C: ldr      r3, [r7]
+  0x41B10310: sub      r3, r3, #1
+  0x41B10314: cmp      r3, #0
+  0x41B10318: str      r3, [r7]
+  0x41B1031C: bne      #0x41b103c4
+  0x41B10320: ldr      r5, [r7, #4]
+  0x41B10324: ldr      r4, [r5]
+  0x41B10328: cmp      r4, r5
+  0x41B1032C: beq      #0x41b1037c
+  0x41B10330: ldr      r0, [r4, #8]
+  0x41B10334: ldr      r6, [r4]
+  0x41B10338: ldr      r3, [r0]
+  0x41B1033C: sub      r3, r3, #1
+  0x41B10340: cmp      r3, #0
+  0x41B10344: str      r3, [r0]
+  0x41B10348: bne      #0x41b10364
+  0x41B1034C: ldr      r2, [sl, sb]   ;ERR
+  0x41B10350: ldr      r3, [r2]
+  0x41B10354: cmp      r0, r3
+  0x41B10358: moveq    r3, #0
+  0x41B1035C: streq    r3, [r2]
+  0x41B10360: bl       #0x41ae936c   -> (plt)_ZN11QStringData10deleteSelfEv
+  0x41B10364: mov      r0, r4
+  0x41B10368: bl       #0x41ae8fc4   -> (plt)_ZdlPv
+  0x41B1036C: ldr      r5, [r7, #4]
+  0x41B10370: mov      r4, r6
+  0x41B10374: cmp      r6, r5
+  0x41B10378: bne      #0x41b10330
+  0x41B1037C: cmp      r5, #0
+  0x41B10380: beq      #0x41b103bc
+  0x41B10384: ldr      r0, [r5, #8]
+  0x41B10388: ldr      r3, [r0]
+  0x41B1038C: sub      r3, r3, #1
+  0x41B10390: cmp      r3, #0
+  0x41B10394: str      r3, [r0]
+  0x41B10398: bne      #0x41b103b4
+  0x41B1039C: ldr      r2, [sl, sb]   ;ERR
+  0x41B103A0: ldr      r3, [r2]
+  0x41B103A4: cmp      r0, r3
+  0x41B103A8: moveq    r3, #0
+  0x41B103AC: streq    r3, [r2]
+  0x41B103B0: bl       #0x41ae936c   -> (plt)_ZN11QStringData10deleteSelfEv
+  0x41B103B4: mov      r0, r5
+  0x41B103B8: bl       #0x41ae8fc4   -> (plt)_ZdlPv
+  0x41B103BC: mov      r0, r7
+  0x41B103C0: bl       #0x41ae8fc4   -> (plt)_ZdlPv
+  0x41B103C4: mov      r0, fp
+  0x41B103C8: bl       #0x41ae9b4c   -> (plt)_ZN4QDirD1Ev
+  0x41B103CC: ldr      r0, [sp, #0x140]
+  0x41B103D0: ldr      r3, [r0]
+  0x41B103D4: sub      r3, r3, #1
+  0x41B103D8: cmp      r3, #0
+  0x41B103DC: str      r3, [r0]
+  0x41B103E0: bne      #0x41b103fc
+  0x41B103E4: ldr      r2, [sl, sb]   ;ERR
+  0x41B103E8: ldr      r3, [r2]
+  0x41B103EC: cmp      r0, r3
+  0x41B103F0: moveq    r3, #0
+  0x41B103F4: streq    r3, [r2]
+  0x41B103F8: bl       #0x41ae936c   -> (plt)_ZN11QStringData10deleteSelfEv
+  0x41B103FC: mov      r0, r0
+  0x41B10400: b        #0x41b0fedc   -> 0x41B0FEDC
+  0x41B10404: sub      r3, r3, #1
+  0x41B10408: str      r3, [r4]
+  0x41B1040C: mov      r0, #0xc
+  0x41B10410: bl       #0x41ae9e94   -> (plt)_Znwj
+  0x41B10414: ldr      r1, [sp, #0x110]
+  0x41B10418: mov      r4, r0
+  0x41B1041C: ldr      r3, [pc, #0x30]   ; =0x0000112C
+  0x41B10420: ldr      ip, [sl, r3]   ;ERR
+  0x41B10424: blx      ip
+  0x41B10428: str      r4, [sp, #0x110]
+  0x41B1042C: b        #0x41b0fef0   -> 0x41B0FEF0
+  0x41B10430: bl       #0x41ae9294   -> (plt)_ZN7QString14makeSharedNullEv
+  0x41B10434: mov      lr, r0
+  0x41B10438: b        #0x41b0fcec   -> 0x41B0FCEC
+  0x41B1043C: andeq    r2, r1, ip, lsl sp
+  0x41B10440: strheq   r1, [r0], -r0
+  0x41B10444: andeq    r1, r0, r8, lsr r1
+  0x41B10448: andeq    r0, r0, ip, lsl #30
+  0x41B1044C: andeq    r0, r0, r4, lsl #30
+  0x41B10450: andeq    r0, r0, r8, lsl #30
+  0x41B10454: andeq    r1, r0, ip, lsr #2

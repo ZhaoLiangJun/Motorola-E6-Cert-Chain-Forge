@@ -1,0 +1,6 @@
+# 只读：进程与引用关系
+ps
+grep -rl statmemprog /etc
+grep -rl idlefetchdb /etc
+grep -a -o "SysRegistry\|SysMenuTree\|SysMime" /usr/SYSqtapp/am/am | sort | uniq -c
+grep -a -o "statmemprog\|idlefetchdb" /usr/SYSqtapp/am/am | sort | uniq -c

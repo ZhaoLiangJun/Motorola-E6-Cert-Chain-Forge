@@ -1,0 +1,25 @@
+[OK] save_chain 落盘 meta.json
+[OK] meta 记录 leaf 指纹
+[OK] 目录名带域号：162-6A5-DADF6187
+[OK] list_chains 只列出这一条
+[OK] load_chain 证书字节一致
+[OK] load_chain 私钥一致
+[OK] 还原后可继续验签
+[OK] chain_paths 指向仓库私钥文件
+[OK] chain_paths 指向 PEM 证书
+[OK] chain_paths 带 desktop 证书键
+[OK] find_chain 命中同参数
+[OK] find_chain 不同位数不命中
+[OK] find_chain 不同序列号不命中
+[OK] 同一条链重复备份落在同一目录（不堆积）
+[OK] chain_from_dir 还原同一张 leaf
+[OK] chain_from_dir 还原位数与序列号
+[OK] 启动即加载已存在的链
+[OK] 表格按加载结果填了三张证书
+[OK] ④ 页证书路径已指向备份里的 leaf
+[OK] 参数按备份回填
+[OK] 备份下拉已列出这条链
+[OK] 点生成链复用了已有链（证书未变）
+[OK] 取消勾选后确实重新生成
+[OK] 新链也自动进备份（2 条）
+总计 24，失败 0

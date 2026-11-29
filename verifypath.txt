@@ -1,0 +1,423 @@
+  0x41AC3F70: mov      ip, sp
+  0x41AC3F74: push     {r3, r4, r5, r6, r7, r8, sb, sl, fp, ip, lr, pc}
+  0x41AC3F78: stcl     p1, c15, [sp, #-8]!
+  0x41AC3F7C: stcl     p1, c14, [sp, #-8]!
+  0x41AC3F80: stcl     p1, c13, [sp, #-8]!
+  0x41AC3F84: stcl     p1, c12, [sp, #-8]!
+  0x41AC3F88: stcl     p1, c11, [sp, #-8]!
+  0x41AC3F8C: stcl     p1, c10, [sp, #-8]!
+  0x41AC3F90: sub      fp, ip, #4
+  0x41AC3F94: sub      sp, sp, #0xa0
+  0x41AC3F98: ldr      sl, [pc, #0x65c]   ; =0x0000C3F0
+  0x41AC3F9C: add      sl, pc, sl   ; BASE=0x41AD0394
+  0x41AC3FA0: str      r0, [fp, #-0x60]
+  0x41AC3FA4: str      r1, [fp, #-0x64]
+  0x41AC3FA8: str      r2, [fp, #-0x68]
+  0x41AC3FAC: ldr      r3, [pc, #0x64c]   ; =0x000005D0
+  0x41AC3FB0: ldr      r3, [sl, r3]   ;ERR
+  0x41AC3FB4: str      r3, [fp, #-0xb4]
+  0x41AC3FB8: ldr      r3, [pc, #0x644]   ; =0x000004A0
+  0x41AC3FBC: ldr      r3, [sl, r3]   ;ERR
+  0x41AC3FC0: str      r3, [fp, #-0xb0]
+  0x41AC3FC4: sub      r2, fp, #0xac
+  0x41AC3FC8: sub      r3, fp, #0x5c
+  0x41AC3FCC: str      r3, [r2]
+  0x41AC3FD0: ldr      r3, [pc, #0x630]   ; =0xFFFF410C
+  0x41AC3FD4: add      r3, sl, r3
+  0x41AC3FD8: str      r3, [r2, #4]
+  0x41AC3FDC: str      sp, [r2, #8]
+  0x41AC3FE0: str      r7, [r2, #0xc]
+  0x41AC3FE4: sub      r3, fp, #0xcc
+  0x41AC3FE8: mov      r0, r3
+  0x41AC3FEC: bl       #0x41abe514   -> (plt)_Unwind_SjLj_Register
+  0x41AC3FF0: sub      r2, fp, #0x7c
+  0x41AC3FF4: mvn      r3, #0
+  0x41AC3FF8: str      r3, [fp, #-0xc8]
+  0x41AC3FFC: mov      r0, r2
+  0x41AC4000: bl       #0x41abe424   -> (plt)_ZN20CM_SEC_CryptoContextC1Ev
+  0x41AC4004: sub      r3, fp, #0x8c
+  0x41AC4008: mov      r0, r3
+  0x41AC400C: mov      r1, #0
+  0x41AC4010: bl       #0x41abe73c   -> (plt)_ZNSt8auto_ptrI13CM_SEC_StringEC1EPS0_
+  0x41AC4014: sub      r3, fp, #0x94
+  0x41AC4018: mov      r0, r3
+  0x41AC401C: mov      r1, #0
+  0x41AC4020: bl       #0x41abe73c   -> (plt)_ZNSt8auto_ptrI13CM_SEC_StringEC1EPS0_
+  0x41AC4024: mov      r3, #0
+  0x41AC4028: str      r3, [fp, #-0x98]
+  0x41AC402C: mov      r3, #2
+  0x41AC4030: str      r3, [fp, #-0xc8]
+  0x41AC4034: ldr      r0, [fp, #-0x64]
+  0x41AC4038: bl       #0x41abec28   -> (plt)_ZN18CM_SEC_Certificate7isValidEv
+  0x41AC403C: mov      r3, r0
+  0x41AC4040: cmp      r3, #0
+  0x41AC4044: beq      #0x41ac4090
+  0x41AC4048: sub      r2, fp, #0x94
+  0x41AC404C: mov      r3, #3
+  0x41AC4050: str      r3, [fp, #-0xc8]
+  0x41AC4054: mov      r0, r2
+  0x41AC4058: bl       #0x41abe874   -> (plt)_ZNSt8auto_ptrI13CM_SEC_StringED1Ev
+  0x41AC405C: sub      r2, fp, #0x8c
+  0x41AC4060: mov      r3, #4
+  0x41AC4064: str      r3, [fp, #-0xc8]
+  0x41AC4068: mov      r0, r2
+  0x41AC406C: bl       #0x41abe874   -> (plt)_ZNSt8auto_ptrI13CM_SEC_StringED1Ev
+  0x41AC4070: sub      r2, fp, #0x7c
+  0x41AC4074: mvn      r3, #0
+  0x41AC4078: str      r3, [fp, #-0xc8]
+  0x41AC407C: mov      r0, r2
+  0x41AC4080: bl       #0x41abea6c   -> (plt)_ZN20CM_SEC_CryptoContextD1Ev
+  0x41AC4084: mov      r2, #1
+  0x41AC4088: str      r2, [fp, #-0xd0]
+  0x41AC408C: b        #0x41ac45d0   -> 0x41AC45D0
+  0x41AC4090: sub      r2, fp, #0x8c
+  0x41AC4094: mov      r3, #2
+  0x41AC4098: str      r3, [fp, #-0xc8]
+  0x41AC409C: ldr      r0, [fp, #-0x64]
+  0x41AC40A0: mov      r1, r2
+  0x41AC40A4: bl       #0x41abeb8c   -> (plt)_ZN18CM_SEC_Certificate12getSubjectDNERSt8auto_ptrI13CM_SEC_StringE
+  0x41AC40A8: ldr      r3, [fp, #-0x60]
+  0x41AC40AC: ldr      r3, [r3]
+  0x41AC40B0: cmp      r3, #0
+  0x41AC40B4: bne      #0x41ac4100
+  0x41AC40B8: sub      r2, fp, #0x94
+  0x41AC40BC: mov      r3, #3
+  0x41AC40C0: str      r3, [fp, #-0xc8]
+  0x41AC40C4: mov      r0, r2
+  0x41AC40C8: bl       #0x41abe874   -> (plt)_ZNSt8auto_ptrI13CM_SEC_StringED1Ev
+  0x41AC40CC: sub      r2, fp, #0x8c
+  0x41AC40D0: mov      r3, #4
+  0x41AC40D4: str      r3, [fp, #-0xc8]
+  0x41AC40D8: mov      r0, r2
+  0x41AC40DC: bl       #0x41abe874   -> (plt)_ZNSt8auto_ptrI13CM_SEC_StringED1Ev
+  0x41AC40E0: sub      r2, fp, #0x7c
+  0x41AC40E4: mvn      r3, #0
+  0x41AC40E8: str      r3, [fp, #-0xc8]
+  0x41AC40EC: mov      r0, r2
+  0x41AC40F0: bl       #0x41abea6c   -> (plt)_ZN20CM_SEC_CryptoContextD1Ev
+  0x41AC40F4: mov      r3, #2
+  0x41AC40F8: str      r3, [fp, #-0xd0]
+  0x41AC40FC: b        #0x41ac45d0   -> 0x41AC45D0
+  0x41AC4100: ldr      r2, [fp, #-0x60]
+  0x41AC4104: mov      r3, #2
+  0x41AC4108: str      r3, [fp, #-0xc8]
+  0x41AC410C: ldr      r0, [r2]
+  0x41AC4110: bl       #0x41abec28   -> (plt)_ZN18CM_SEC_Certificate7isValidEv
+  0x41AC4114: mov      r3, r0
+  0x41AC4118: cmp      r3, #0
+  0x41AC411C: beq      #0x41ac4168
+  0x41AC4120: sub      r2, fp, #0x94
+  0x41AC4124: mov      r3, #3
+  0x41AC4128: str      r3, [fp, #-0xc8]
+  0x41AC412C: mov      r0, r2
+  0x41AC4130: bl       #0x41abe874   -> (plt)_ZNSt8auto_ptrI13CM_SEC_StringED1Ev
+  0x41AC4134: sub      r2, fp, #0x8c
+  0x41AC4138: mov      r3, #4
+  0x41AC413C: str      r3, [fp, #-0xc8]
+  0x41AC4140: mov      r0, r2
+  0x41AC4144: bl       #0x41abe874   -> (plt)_ZNSt8auto_ptrI13CM_SEC_StringED1Ev
+  0x41AC4148: sub      r2, fp, #0x7c
+  0x41AC414C: mvn      r3, #0
+  0x41AC4150: str      r3, [fp, #-0xc8]
+  0x41AC4154: mov      r0, r2
+  0x41AC4158: bl       #0x41abea6c   -> (plt)_ZN20CM_SEC_CryptoContextD1Ev
+  0x41AC415C: mov      r2, #2
+  0x41AC4160: str      r2, [fp, #-0xd0]
+  0x41AC4164: b        #0x41ac45d0   -> 0x41AC45D0
+  0x41AC4168: ldr      r3, [fp, #-0x60]
+  0x41AC416C: sub      r1, fp, #0x94
+  0x41AC4170: mov      r2, #2
+  0x41AC4174: str      r2, [fp, #-0xc8]
+  0x41AC4178: ldr      r0, [r3]
+  0x41AC417C: bl       #0x41abeae4   -> (plt)_ZN18CM_SEC_Certificate11getIssuerDNERSt8auto_ptrI13CM_SEC_StringE
+  0x41AC4180: sub      r3, fp, #0x94
+  0x41AC4184: mov      r0, r3
+  0x41AC4188: bl       #0x41abe1cc   -> (plt)_ZNKSt8auto_ptrI13CM_SEC_StringE3getEv
+  0x41AC418C: str      r0, [fp, #-0xd4]
+  0x41AC4190: sub      r3, fp, #0x8c
+  0x41AC4194: mov      r0, r3
+  0x41AC4198: bl       #0x41abe1cc   -> (plt)_ZNKSt8auto_ptrI13CM_SEC_StringE3getEv
+  0x41AC419C: mov      r3, r0
+  0x41AC41A0: ldr      r0, [fp, #-0xd4]
+  0x41AC41A4: mov      r1, r3
+  0x41AC41A8: bl       #0x41abe64c   -> (plt)_ZN13CM_SEC_StringeqERKS_
+  0x41AC41AC: mov      r3, r0
+  0x41AC41B0: and      r3, r3, #0xff
+  0x41AC41B4: cmp      r3, #0
+  0x41AC41B8: bne      #0x41ac4204
+  0x41AC41BC: sub      r2, fp, #0x94
+  0x41AC41C0: mov      r3, #3
+  0x41AC41C4: str      r3, [fp, #-0xc8]
+  0x41AC41C8: mov      r0, r2
+  0x41AC41CC: bl       #0x41abe874   -> (plt)_ZNSt8auto_ptrI13CM_SEC_StringED1Ev
+  0x41AC41D0: sub      r2, fp, #0x8c
+  0x41AC41D4: mov      r3, #4
+  0x41AC41D8: str      r3, [fp, #-0xc8]
+  0x41AC41DC: mov      r0, r2
+  0x41AC41E0: bl       #0x41abe874   -> (plt)_ZNSt8auto_ptrI13CM_SEC_StringED1Ev
+  0x41AC41E4: sub      r2, fp, #0x7c
+  0x41AC41E8: mvn      r3, #0
+  0x41AC41EC: str      r3, [fp, #-0xc8]
+  0x41AC41F0: mov      r0, r2
+  0x41AC41F4: bl       #0x41abea6c   -> (plt)_ZN20CM_SEC_CryptoContextD1Ev
+  0x41AC41F8: mov      r3, #1
+  0x41AC41FC: str      r3, [fp, #-0xd0]
+  0x41AC4200: b        #0x41ac45d0   -> 0x41AC45D0
+  0x41AC4204: ldr      r3, [fp, #-0x64]
+  0x41AC4208: str      r3, [fp, #-0x80]
+  0x41AC420C: ldr      r3, [fp, #-0x60]
+  0x41AC4210: ldr      r3, [r3]
+  0x41AC4214: str      r3, [fp, #-0x84]
+  0x41AC4218: ldr      r3, [fp, #-0x84]
+  0x41AC421C: cmp      r3, #0
+  0x41AC4220: bne      #0x41ac4228
+  0x41AC4224: b        #0x41ac4400   -> 0x41AC4400
+  0x41AC4228: ldr      r3, [fp, #-0x84]
+  0x41AC422C: ldr      ip, [fp, #-0x80]
+  0x41AC4230: mov      r2, #2
+  0x41AC4234: str      r2, [fp, #-0xc8]
+  0x41AC4238: ldr      r0, [fp, #-0x78]
+  0x41AC423C: ldr      r1, [r3, #8]
+  0x41AC4240: ldr      r2, [ip, #8]
+  0x41AC4244: ldr      r3, [fp, #-0x7c]
+  0x41AC4248: bl       #0x41abe670   -> (plt)tkt_CheckCertificateSignature
+  0x41AC424C: mov      r3, r0
+  0x41AC4250: lsl      r3, r3, #0x10
+  0x41AC4254: lsr      r3, r3, #0x10
+  0x41AC4258: cmp      r3, #0
+  0x41AC425C: beq      #0x41ac42fc
+  0x41AC4260: ldr      r3, [fp, #-0x98]
+  0x41AC4264: cmp      r3, #0
+  0x41AC4268: bne      #0x41ac42b4
+  0x41AC426C: sub      r2, fp, #0x94
+  0x41AC4270: mov      r3, #3
+  0x41AC4274: str      r3, [fp, #-0xc8]
+  0x41AC4278: mov      r0, r2
+  0x41AC427C: bl       #0x41abe874   -> (plt)_ZNSt8auto_ptrI13CM_SEC_StringED1Ev
+  0x41AC4280: sub      r2, fp, #0x8c
+  0x41AC4284: mov      r3, #4
+  0x41AC4288: str      r3, [fp, #-0xc8]
+  0x41AC428C: mov      r0, r2
+  0x41AC4290: bl       #0x41abe874   -> (plt)_ZNSt8auto_ptrI13CM_SEC_StringED1Ev
+  0x41AC4294: sub      r2, fp, #0x7c
+  0x41AC4298: mvn      r3, #0
+  0x41AC429C: str      r3, [fp, #-0xc8]
+  0x41AC42A0: mov      r0, r2
+  0x41AC42A4: bl       #0x41abea6c   -> (plt)_ZN20CM_SEC_CryptoContextD1Ev
+  0x41AC42A8: mov      r2, #1
+  0x41AC42AC: str      r2, [fp, #-0xd0]
+  0x41AC42B0: b        #0x41ac45d0   -> 0x41AC45D0
+  0x41AC42B4: sub      r2, fp, #0x94
+  0x41AC42B8: mov      r3, #3
+  0x41AC42BC: str      r3, [fp, #-0xc8]
+  0x41AC42C0: mov      r0, r2
+  0x41AC42C4: bl       #0x41abe874   -> (plt)_ZNSt8auto_ptrI13CM_SEC_StringED1Ev
+  0x41AC42C8: sub      r2, fp, #0x8c
+  0x41AC42CC: mov      r3, #4
+  0x41AC42D0: str      r3, [fp, #-0xc8]
+  0x41AC42D4: mov      r0, r2
+  0x41AC42D8: bl       #0x41abe874   -> (plt)_ZNSt8auto_ptrI13CM_SEC_StringED1Ev
+  0x41AC42DC: sub      r2, fp, #0x7c
+  0x41AC42E0: mvn      r3, #0
+  0x41AC42E4: str      r3, [fp, #-0xc8]
+  0x41AC42E8: mov      r0, r2
+  0x41AC42EC: bl       #0x41abea6c   -> (plt)_ZN20CM_SEC_CryptoContextD1Ev
+  0x41AC42F0: mov      r3, #2
+  0x41AC42F4: str      r3, [fp, #-0xd0]
+  0x41AC42F8: b        #0x41ac45d0   -> 0x41AC45D0
+  0x41AC42FC: ldr      r3, [fp, #-0x84]
+  0x41AC4300: str      r3, [fp, #-0x80]
+  0x41AC4304: ldr      r3, [fp, #-0x84]
+  0x41AC4308: ldr      r3, [r3, #0xc]
+  0x41AC430C: str      r3, [fp, #-0x84]
+  0x41AC4310: ldr      r3, [fp, #-0x84]
+  0x41AC4314: cmp      r3, #0
+  0x41AC4318: beq      #0x41ac4218
+  0x41AC431C: ldr      r3, [fp, #-0x80]
+  0x41AC4320: ldr      r2, [fp, #-0x84]
+  0x41AC4324: ldr      r1, [r3]
+  0x41AC4328: ldr      r3, [r2]
+  0x41AC432C: cmp      r1, r3
+  0x41AC4330: bne      #0x41ac4354
+  0x41AC4334: ldr      r3, [fp, #-0x80]
+  0x41AC4338: ldr      r3, [r3, #4]
+  0x41AC433C: sub      r2, r3, #1
+  0x41AC4340: ldr      r3, [fp, #-0x84]
+  0x41AC4344: ldr      r3, [r3, #4]
+  0x41AC4348: cmp      r2, r3
+  0x41AC434C: bne      #0x41ac4354
+  0x41AC4350: b        #0x41ac439c   -> 0x41AC439C
+  0x41AC4354: sub      r2, fp, #0x94
+  0x41AC4358: mov      r3, #3
+  0x41AC435C: str      r3, [fp, #-0xc8]
+  0x41AC4360: mov      r0, r2
+  0x41AC4364: bl       #0x41abe874   -> (plt)_ZNSt8auto_ptrI13CM_SEC_StringED1Ev
+  0x41AC4368: sub      r2, fp, #0x8c
+  0x41AC436C: mov      r3, #4
+  0x41AC4370: str      r3, [fp, #-0xc8]
+  0x41AC4374: mov      r0, r2
+  0x41AC4378: bl       #0x41abe874   -> (plt)_ZNSt8auto_ptrI13CM_SEC_StringED1Ev
+  0x41AC437C: sub      r2, fp, #0x7c
+  0x41AC4380: mvn      r3, #0
+  0x41AC4384: str      r3, [fp, #-0xc8]
+  0x41AC4388: mov      r0, r2
+  0x41AC438C: bl       #0x41abea6c   -> (plt)_ZN20CM_SEC_CryptoContextD1Ev
+  0x41AC4390: mov      r2, #2
+  0x41AC4394: str      r2, [fp, #-0xd0]
+  0x41AC4398: b        #0x41ac45d0   -> 0x41AC45D0
+  0x41AC439C: mov      r3, #2
+  0x41AC43A0: str      r3, [fp, #-0xc8]
+  0x41AC43A4: ldr      r0, [fp, #-0x84]
+  0x41AC43A8: bl       #0x41abec28   -> (plt)_ZN18CM_SEC_Certificate7isValidEv
+  0x41AC43AC: mov      r3, r0
+  0x41AC43B0: cmp      r3, #0
+  0x41AC43B4: beq      #0x41ac4218
+  0x41AC43B8: sub      r2, fp, #0x94
+  0x41AC43BC: mov      r3, #3
+  0x41AC43C0: str      r3, [fp, #-0xc8]
+  0x41AC43C4: mov      r0, r2
+  0x41AC43C8: bl       #0x41abe874   -> (plt)_ZNSt8auto_ptrI13CM_SEC_StringED1Ev
+  0x41AC43CC: sub      r2, fp, #0x8c
+  0x41AC43D0: mov      r3, #4
+  0x41AC43D4: str      r3, [fp, #-0xc8]
+  0x41AC43D8: mov      r0, r2
+  0x41AC43DC: bl       #0x41abe874   -> (plt)_ZNSt8auto_ptrI13CM_SEC_StringED1Ev
+  0x41AC43E0: sub      r2, fp, #0x7c
+  0x41AC43E4: mvn      r3, #0
+  0x41AC43E8: str      r3, [fp, #-0xc8]
+  0x41AC43EC: mov      r0, r2
+  0x41AC43F0: bl       #0x41abea6c   -> (plt)_ZN20CM_SEC_CryptoContextD1Ev
+  0x41AC43F4: mov      r3, #2
+  0x41AC43F8: str      r3, [fp, #-0xd0]
+  0x41AC43FC: b        #0x41ac45d0   -> 0x41AC45D0
+  0x41AC4400: ldr      r3, [fp, #-0x80]
+  0x41AC4404: ldr      r3, [r3, #4]
+  0x41AC4408: cmp      r3, #0
+  0x41AC440C: beq      #0x41ac4458
+  0x41AC4410: sub      r2, fp, #0x94
+  0x41AC4414: mov      r3, #3
+  0x41AC4418: str      r3, [fp, #-0xc8]
+  0x41AC441C: mov      r0, r2
+  0x41AC4420: bl       #0x41abe874   -> (plt)_ZNSt8auto_ptrI13CM_SEC_StringED1Ev
+  0x41AC4424: sub      r2, fp, #0x8c
+  0x41AC4428: mov      r3, #4
+  0x41AC442C: str      r3, [fp, #-0xc8]
+  0x41AC4430: mov      r0, r2
+  0x41AC4434: bl       #0x41abe874   -> (plt)_ZNSt8auto_ptrI13CM_SEC_StringED1Ev
+  0x41AC4438: sub      r2, fp, #0x7c
+  0x41AC443C: mvn      r3, #0
+  0x41AC4440: str      r3, [fp, #-0xc8]
+  0x41AC4444: mov      r0, r2
+  0x41AC4448: bl       #0x41abea6c   -> (plt)_ZN20CM_SEC_CryptoContextD1Ev
+  0x41AC444C: mov      r2, #2
+  0x41AC4450: str      r2, [fp, #-0xd0]
+  0x41AC4454: b        #0x41ac45d0   -> 0x41AC45D0
+  0x41AC4458: mov      r3, #2
+  0x41AC445C: str      r3, [fp, #-0xc8]
+  0x41AC4460: mov      r0, #0x14
+  0x41AC4464: bl       #0x41abee20   -> (plt)_Znwj
+  0x41AC4468: str      r0, [fp, #-0xd8]
+  0x41AC446C: mov      r3, #1
+  0x41AC4470: strb     r3, [fp, #-0xe4]
+  0x41AC4474: mov      r3, #1
+  0x41AC4478: str      r3, [fp, #-0xc8]
+  0x41AC447C: ldr      r0, [fp, #-0xd8]
+  0x41AC4480: ldr      r1, [fp, #-0x80]
+  0x41AC4484: bl       #0x41abe9c4   -> (plt)_ZN18CM_SEC_CertificateC1ERS_
+  0x41AC4488: mov      r3, #0
+  0x41AC448C: strb     r3, [fp, #-0xe4]
+  0x41AC4490: ldr      r0, [fp, #-0x68]
+  0x41AC4494: ldr      r1, [fp, #-0xd8]
+  0x41AC4498: bl       #0x41abe7f0   -> (plt)_ZNSt8auto_ptrI18CM_SEC_CertificateE5resetEPS0_
+  0x41AC449C: b        #0x41ac450c   -> 0x41AC450C
+  0x41AC44A0: add      fp, fp, #0x5c
+  0x41AC44A4: ldr      sl, [pc, #0x160]   ; =0x0000BEE4
+  0x41AC44A8: add      sl, pc, sl   ; BASE=0x41AD0394
+  0x41AC44AC: ldr      r3, [fp, #-0xc8]
+  0x41AC44B0: str      r3, [fp, #-0xfc]
+  0x41AC44B4: ldr      r2, [fp, #-0xc4]
+  0x41AC44B8: str      r2, [fp, #-0xec]
+  0x41AC44BC: ldr      r3, [fp, #-0xfc]
+  0x41AC44C0: cmp      r3, #1
+  0x41AC44C4: beq      #0x41ac4554
+  0x41AC44C8: ldr      r2, [fp, #-0xfc]
+  0x41AC44CC: cmp      r2, #2
+  0x41AC44D0: beq      #0x41ac4578
+  0x41AC44D4: ldr      r3, [fp, #-0xfc]
+  0x41AC44D8: cmp      r3, #3
+  0x41AC44DC: beq      #0x41ac459c
+  0x41AC44E0: ldr      r2, [fp, #-0xec]
+  0x41AC44E4: str      r2, [fp, #-0xe8]
+  0x41AC44E8: ldrb     r2, [fp, #-0xe4]
+  0x41AC44EC: and      r3, r2, #0xff
+  0x41AC44F0: cmp      r3, #0
+  0x41AC44F4: beq      #0x41ac4500
+  0x41AC44F8: ldr      r0, [fp, #-0xd8]
+  0x41AC44FC: bl       #0x41abe550   -> (plt)_ZdlPv
+  0x41AC4500: ldr      r3, [fp, #-0xe8]
+  0x41AC4504: str      r3, [fp, #-0xec]
+  0x41AC4508: b        #0x41ac4554   -> 0x41AC4554
+  0x41AC450C: sub      r2, fp, #0x94
+  0x41AC4510: mov      r3, #3
+  0x41AC4514: str      r3, [fp, #-0xc8]
+  0x41AC4518: mov      r0, r2
+  0x41AC451C: bl       #0x41abe874   -> (plt)_ZNSt8auto_ptrI13CM_SEC_StringED1Ev
+  0x41AC4520: sub      r2, fp, #0x8c
+  0x41AC4524: mov      r3, #4
+  0x41AC4528: str      r3, [fp, #-0xc8]
+  0x41AC452C: mov      r0, r2
+  0x41AC4530: bl       #0x41abe874   -> (plt)_ZNSt8auto_ptrI13CM_SEC_StringED1Ev
+  0x41AC4534: sub      r2, fp, #0x7c
+  0x41AC4538: mvn      r3, #0
+  0x41AC453C: str      r3, [fp, #-0xc8]
+  0x41AC4540: mov      r0, r2
+  0x41AC4544: bl       #0x41abea6c   -> (plt)_ZN20CM_SEC_CryptoContextD1Ev
+  0x41AC4548: mov      r2, #0
+  0x41AC454C: str      r2, [fp, #-0xd0]
+  0x41AC4550: b        #0x41ac45d0   -> 0x41AC45D0
+  0x41AC4554: ldr      r3, [fp, #-0xec]
+  0x41AC4558: str      r3, [fp, #-0xf0]
+  0x41AC455C: sub      r2, fp, #0x94
+  0x41AC4560: mov      r3, #0
+  0x41AC4564: str      r3, [fp, #-0xc8]
+  0x41AC4568: mov      r0, r2
+  0x41AC456C: bl       #0x41abe874   -> (plt)_ZNSt8auto_ptrI13CM_SEC_StringED1Ev
+  0x41AC4570: ldr      r2, [fp, #-0xf0]
+  0x41AC4574: str      r2, [fp, #-0xec]
+  0x41AC4578: ldr      r3, [fp, #-0xec]
+  0x41AC457C: str      r3, [fp, #-0xf4]
+  0x41AC4580: sub      r2, fp, #0x8c
+  0x41AC4584: mov      r3, #0
+  0x41AC4588: str      r3, [fp, #-0xc8]
+  0x41AC458C: mov      r0, r2
+  0x41AC4590: bl       #0x41abe874   -> (plt)_ZNSt8auto_ptrI13CM_SEC_StringED1Ev
+  0x41AC4594: ldr      r2, [fp, #-0xf4]
+  0x41AC4598: str      r2, [fp, #-0xec]
+  0x41AC459C: ldr      r3, [fp, #-0xec]
+  0x41AC45A0: str      r3, [fp, #-0xf8]
+  0x41AC45A4: sub      r2, fp, #0x7c
+  0x41AC45A8: mov      r3, #0
+  0x41AC45AC: str      r3, [fp, #-0xc8]
+  0x41AC45B0: mov      r0, r2
+  0x41AC45B4: bl       #0x41abea6c   -> (plt)_ZN20CM_SEC_CryptoContextD1Ev
+  0x41AC45B8: ldr      r2, [fp, #-0xf8]
+  0x41AC45BC: str      r2, [fp, #-0xec]
+  0x41AC45C0: mvn      r3, #0
+  0x41AC45C4: str      r3, [fp, #-0xc8]
+  0x41AC45C8: ldr      r0, [fp, #-0xec]
+  0x41AC45CC: bl       #0x41abe5d4   -> (plt)_Unwind_SjLj_Resume
+  0x41AC45D0: sub      r3, fp, #0xcc
+  0x41AC45D4: mov      r0, r3
+  0x41AC45D8: bl       #0x41abe1e4   -> (plt)_Unwind_SjLj_Unregister
+  0x41AC45DC: ldr      r0, [fp, #-0xd0]
+  0x41AC45E0: ldcl     p1, c15, [fp, #-0x34]
+  0x41AC45E4: ldcl     p1, c14, [fp, #-0x3c]
+  0x41AC45E8: ldcl     p1, c13, [fp, #-0x44]
+  0x41AC45EC: ldcl     p1, c12, [fp, #-0x4c]
+  0x41AC45F0: ldcl     p1, c11, [fp, #-0x54]
+  0x41AC45F4: ldcl     p1, c10, [fp, #-0x5c]
+  0x41AC45F8: ldmdb    fp, {r3, r4, r5, r6, r7, r8, sb, sl, fp, sp, pc}
+  0x41AC45FC: strdeq   ip, sp, [r0], -r0
+  0x41AC4600: ldrdeq   r0, r1, [r0], -r0
+  0x41AC4604: andeq    r0, r0, r0, lsr #9
+  0x41AC460C: andeq    fp, r0, r4, ror #29

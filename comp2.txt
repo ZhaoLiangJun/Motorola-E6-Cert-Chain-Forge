@@ -1,0 +1,4 @@
+  File "E6CertChainForge.py", line 2175
+    desktop 模板，写进 %USERPROFILE%\.e6certchain.json；下次启动自动填回，
+                                                                ^^
+SyntaxError: "\." is an invalid escape sequence. Did you mean "\\."? A raw string is also an option.

@@ -1,0 +1,18 @@
+[OK] 表头 [Desktop Entry]
+[OK] Exec = IDE
+[OK] Name = IDE
+[OK] Icon = IDE-sm.png
+[OK] BigIcon = IDE-big.png
+[OK] Type = Application
+[OK] Daemon = 0
+[OK] OsVersion = 1.0.0
+[OK] Region = prc
+[OK] 首键 BigIcon
+[OK] 未签名落盘 222 B
+[OK] 注入 EzXApp 两键
+[OK] 签名 256 B
+[OK] 证书段 = 链 leaf
+[OK] 公钥验签通过（SHA1+PKCS1v15）
+[OK] 11 页签含设备探针
+[OK] DEV_CMDS 10 条
+总计 17 项，失败 0

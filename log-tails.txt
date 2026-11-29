@@ -1,0 +1,26 @@
+## reg_test_e2e.py.log 1389
+        签名验证通过：MCleaner/MCleaner（223712 B，SHA1 34ed0ad4902ea07c33a3b88d221a0055dee95b2f）
+        链验证通过：包内证书由给定域根签发
+    [6] 键长: cert=1372 (官方 1372)  sig=344 (官方 344)
+    [7] 官方根验我们的 leaf: 按预期失败 → InvalidSignature
+## reg_test_gui_smoke.py.log 816
+      [OK]   校验页出结果
+      [OK]   帮助与关于可打开
+    
+    总计 18 项，失败 0
+## reg_test_gui_v12.py.log 0
+## reg_test_new_desktop.py.log 445
+    [OK] 公钥验签通过（SHA1+PKCS1v15）
+    [OK] 11 页签含设备探针
+    [OK] DEV_CMDS 10 条
+    总计 17 项，失败 0
+## reg_test_newfeatures.py.log 1063
+      [OK]   空 Exec 会被报出
+      [OK]   缺段头会被报出
+      [OK]   字段回写保序
+    总计 12，失败 0
+## v14.log 1045
+      [OK]   属性存在 var_nd_tpl
+      [OK]   CLI 用法串存在
+      [OK]   CLI 输出键
+    总计 33，失败 0

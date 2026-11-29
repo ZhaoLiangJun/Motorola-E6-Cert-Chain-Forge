@@ -1,0 +1,181 @@
+$ cat /usr/SYSqtapp/am/SysMenuTree
+[2a58c0d6-05c6-45aa-8938-63059d41a4e9]
+
+Items = cb839c8f-72c3-42ac-bf17-b01080cb5705;e8c83dac-db4e-4fb5-98a6-61de1998b277;b18dbbd2-503a-4442-9308-5575ee38c210;51f2cb88-3040-4f00-b66c-c4bb974e4d18;67dc1191-2928-4938-abce-1a73cb5ce490;48973844-3955-4323-b5a0-f69435a1dba0;3bb7f1b5-12bb-4b79-985b-96436e094256
+
+
+
+[cb839c8f-72c3-42ac-bf17-b01080cb5705]
+
+Items = ce59717d-fb23-4b7c-8800-25ce613f4042;bb621a8f-c681-477f-9d15-9c4b53b37a3e;1e6b9963-24cc-41f8-bbee-a23ae761ff81;9a4cdb74-34ec-415e-ba36-b8c2a35d0071;c30158ae-e2a7-4d1c-9f6c-3b079c2f4c4e;0b6c1459-2fbe-4b2e-95c9-a4f93762fa11;6aff7618-c940-48d9-ad3b-3106d9a884c2;9faafa35-0688-4529-8310-04f215cb2d0c;fc4eee73-2b5b-4ebd-b6dc-32dd62fbd490;5b608840-eb39-4d34-bfdb-8806436d140d;95ffa462-7e2f-49a9-9e6d-f8f63b2f3c40;1c280c0d-bbb4-4947-b1c9-afe6c6a62139;ba63e2ca-089c-4a95-8e13-81522eed47a0;c1e0df66-11ef-4b33-bddb-0cbd13827312;4d690409-f29f-48f4-8967-48fc151b2272;5e558577-7be1-405a-a888-e65d20a2908a;5382eeae-3a6f-40ef-ac3a-6f85c4a7f87f;5af701f6-33e3-4fe6-b15e-b7ef7c986c74;0f0c629a-9524-4fc9-8429-6df7dedf394d;9667de53-e43e-47bd-96ff-89c06dc3cdbd;067a149d-00b4-4ba3-b839-11ab2dbd88c0;bacc9585-ae26-4cf9-8e72-fb520709b4b0;23723ec3-ab86-408a-86c0-f70a
+
+$ head -40 /usr/SYSqtapp/am/SysMime
+[application/x-m3u]
+
+AppList = {ba63e2ca-089c-4a95-8e13-81522eed47a0};
+
+AppID = {ba63e2ca-089c-4a95-8e13-81522eed47a0}
+
+
+
+[video/cim]
+
+AppList = {1c280c0d-bbb4-4947-b1c9-afe6c6a62139}; 
+
+AppID = {1c280c0d-bbb4-4947-b1c9-afe6c6a62139}
+
+
+
+[text/plain]
+
+AppList = {c30158ae-e2a7-4d1c-9f6c-3b079c2f4c4e};
+
+AppID = {c30158ae-e2a7-4d1c-9f6c-3b079c2f4c4e}
+
+
+
+[text/html]
+
+AppList = {95ffa462-7e2f-49a9-9e6d-f8f63b2f3c40};
+
+AppID = {95ffa462-7e2f-49a9-9e6d-f8f63b2f3c40}
+
+
+
+[text/vnd.wap.wml]
+
+AppList = {95ffa462-7e2f-49a9-9e6d-f8f63b2f3c40};
+
+AppID = {95ffa462-7e2f-49a9-9e6d-f8f63b2f3c40}
+
+
+
+[image/jpeg]
+
+AppList = {9faafa35-0688-4529-8310-04f215cb2d0c};{5382eeae-3a6f-40ef-ac3a-6f85c4a7f87f};
+
+AppID = {9faafa35-0688-4529-8310-04f215cb2d0c}
+
+
+
+[image/png]
+
+AppList = {9faafa35-0688-4529-8310-04f215cb2d0c};{5382eeae-3a6f-40ef-ac3a-6f85c4a7f87f};
+
+AppID = {9faafa35-0688-4529-8310-04f215cb2d0c}
+
+
+
+[image/gif]
+
+AppList = {9faafa35-0688-4529-8310-04f215cb2d0c};{5382eeae-3a6f-40ef-ac3a-6f85c4a7f87f};
+
+AppID = {9faafa35-0688-4529-8310-04f215cb2d0c}
+
+
+
+[image/bmp]
+
+AppList = {9faafa35-0688-4529-8310-04f215cb2d0c};{5382eeae-3a6f-40ef-ac3a-6f85c4a7f87f};
+
+AppID = {9faafa35-0688-4529-8310-04f215cb2d0c}
+
+
+
+
+
+$ head -40 /usr/SYSqtapp/am/SysRegistry
+[cb839c8f-72c3-42ac-bf17-b01080cb5705]
+
+Type = 1
+
+Attribute = 7
+
+BigIcon =
+
+Icon = 
+
+LockEnabled = 1
+
+FixedPosition = 0
+
+FixedAllPosition = 0
+
+Name = All
+
+AniIcon = 
+
+
+
+[e8c83dac-db4e-4fb5-98a6-61de1998b277]
+
+Type = 1
+
+Attribute = 7
+
+BigIcon =
+
+Icon = 
+
+LockEnabled = 1
+
+FixedPosition = 0
+
+FixedAllPosition = 0
+
+Name = Office
+
+
+
+[b18dbbd2-503a-4442-9308-5575ee38c210]
+
+Type = 1
+
+Attribute = 7
+
+BigIcon =
+
+Icon = 
+
+LockEnabled = 1
+
+FixedPosition = 0
+
+FixedAllPosition = 0
+
+Name = Multimedia
+
+AniIcon = 
+
+
+
+[51f2cb88-3040-4f00-b66c-c4bb974e4d18]
+
+Type = 1
+
+Attribute = 6
+
+BigIcon =
+
+Icon = 
+
+LockEnabled = 0
+
+FixedPosition = 0
+
+FixedAllPosition = 0
+
+[root] #
+
+$ which strings
+/mmc/mmca1/.system/arm-linux-gcc/bin/strings
+
+[root] #
+
+$ which busybox
+/mmc/mmca1/.system/arm-linux-gcc/bin/busybox
+
+[root] #
+
+saved: am2.log
+rc=0

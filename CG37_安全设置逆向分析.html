@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>CG37 /usr/securesetup 逆向分析 · R535C12_G_11.85.06R</title>
+<style>
+:root{--bg:#0e1116;--panel:#161b22;--line:#2a333d;--fg:#c9d1d9;--dim:#8b949e;--acc:#4a9eff;--warn:#e3b341;--bad:#f85149;--ok:#3fb950}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.75 "Segoe UI","Microsoft YaHei",sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:36px 26px 90px}
+h1{font-size:25px;margin:0 0 6px;letter-spacing:.5px}
+h2{font-size:18px;margin:38px 0 12px;padding-left:11px;border-left:3px solid var(--acc);color:#fff}
+h3{font-size:15px;margin:22px 0 8px;color:var(--acc)}
+.sub{color:var(--dim);font-size:13px}
+table{width:100%;border-collapse:collapse;margin:10px 0 14px;font-size:13px}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:#1c2430;color:#fff;font-weight:600;white-space:nowrap}
+tr:nth-child(even) td{background:#131920}
+code,.mono{font-family:Consolas,"Cascadia Mono",monospace;font-size:12.5px}
+pre{background:#0a0d12;border:1px solid var(--line);border-left:3px solid var(--acc);padding:12px 14px;overflow-x:auto;font-family:Consolas,monospace;font-size:12.5px;line-height:1.6;color:#d5dde5}
+.tag{display:inline-block;padding:1px 7px;border-radius:3px;font-size:11.5px;font-weight:600;margin-right:6px}
+.t-ok{background:#12301c;color:var(--ok);border:1px solid #1f5330}
+.t-bad{background:#3a1517;color:var(--bad);border:1px solid #6b2224}
+.t-warn{background:#3a2d0e;color:var(--warn);border:1px solid #6b5416}
+.t-info{background:#12283f;color:var(--acc);border:1px solid #1f4a72}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:14px 18px;margin:12px 0}
+.box.bad{border-left:3px solid var(--bad)}
+.box.warn{border-left:3px solid var(--warn)}
+.box.ok{border-left:3px solid var(--ok)}
+.lead{font-size:15px;color:#e6edf3;background:linear-gradient(90deg,#16202b,#0e1116);border:1px solid var(--line);border-radius:6px;padding:16px 20px;margin:18px 0 6px}
+.kv{margin:4px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:12px;margin:14px 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px}
+.card .n{font-size:22px;color:var(--acc);font-weight:700}
+.card .l{font-size:12px;color:var(--dim)}
+ul{margin:6px 0 10px;padding-left:20px}
+li{margin:3px 0}
+.ftr{margin-top:50px;padding-top:14px;border-top:1px solid var(--line);color:var(--dim);font-size:12px}
+.fill{background:#1b2734;color:#fff;padding:1px 4px;border-radius:2px;font-family:Consolas,monospace;font-size:12px}
+</style>
+</head>
+<body><div class="wrap">
+
+<h1>CG37 · <span class="mono">/usr/securesetup</span> 逆向分析</h1>
+<div class="sub">固件：E6E_CMCC_Nolock_R535C12_G_11.85.06R &nbsp;·&nbsp; 分区 CG37（挂载点 /usr/securesetup，roflash4） &nbsp;·&nbsp; 51 个文件 / 28 918 字节 &nbsp;·&nbsp; 构建时间戳 2007-08-07 17:29:55</div>
+
+<div class="lead">
+一句话定性：这是摩托罗拉 EZX 安全框架的<b>策略数据面</b>——它本身不含任何可执行程序，只放三类东西：<b>人类可读的域/服务授权文本</b>（.policy）、<b>给用户态库读取的二进制权限表</b>（sc.policy / *.imap / sc.resource）、<b>信任锚与内容授权</b>（17 张 x509 证书 + 24 个 DRM 许可）。真正的执行体是隔壁 CG43 里的 <span class="mono">libsc_client.so</span> + <span class="mono">libsc_util.so</span> + <span class="mono">sc_server</span>，它把这里的数据读进去、配合 <span class="mono">svc #0x9000df</span> 私有系统调用向内核查询「我是哪个域」，决定一个应用准不准打电话、读短信、读联系人。
+</div>
+
+<div class="grid">
+<div class="card"><div class="n">51</div><div class="l">文件总数（28 918 B）</div></div>
+<div class="card"><div class="n">4</div><div class="l">安全域：untrusted / operator / manufacturer / third party</div></div>
+<div class="card"><div class="n">25</div><div class="l">被管控的 TAPI 操作（策略/资源/授权三套表数量一致）</div></div>
+<div class="card"><div class="n">17</div><div class="l">x509 信任锚（wtls 目录为空）</div></div>
+<div class="card"><div class="n">24</div><div class="l">DRM 许可（23×96 B + 1×240 B）</div></div>
+<div class="card"><div class="n">16 B</div><div class="l">「签名私钥」实际长度，且存于 0777 文件</div></div>
+</div>
+
+<h2>1. 目录构成：7 + 3 + 17 + 24</h2>
+<table>
+<tr><th>位置</th><th>文件</th><th>字节</th><th>是什么</th></tr>
+<tr><td rowspan="7">根目录</td><td class="mono">ezx_security.cfg</td><td>83</td><td>flex 安全开关位（9 个 32 位字，仅 <span class="fill">[5]=0x20000000</span>、<span class="fill">[7]=0x200</span> 非零）</td></tr>
+<tr><td class="mono">ezx_setup_version.txt</td><td>30</td><td>版本标识 <span class="mono">GAS_ASIA_GSXMEIMAPCNCMNSL_E002</span>（GSXMEIMAP 段即"移动 IMAP"定制位）</td></tr>
+<tr><td class="mono">ezx_timestamp.cfg</td><td>47</td><td>构建时间 <span class="mono">20070807172955</span>（比 CG42 早 22 天，说明本分区来自更早批次）</td></tr>
+<tr><td class="mono">sc.policy</td><td>54</td><td><b>运行时权限矩阵</b>，25 条 × 2 字节记录</td></tr>
+<tr><td class="mono">sc.resource</td><td>1486</td><td><b>权限提示文案表</b>，25 条英文 UI 文本（偏移表 + 字符串池）</td></tr>
+<tr><td class="mono">sc_DB.imap</td><td>1356</td><td><b>数据库访问映射</b>，50 条 (id → main.db/temp.db 表名)</td></tr>
+<tr><td class="mono">sc_TAPI.imap</td><td>112</td><td><b>TAPI 服务号表</b>，15 条 (id 0x01–0x0F → 名称 "0"–"14")</td></tr>
+<tr><td rowspan="3">.policy\</td><td class="mono">_devdomain.txt</td><td>5023</td><td>4 个域的<span class="tag t-info">域类型</span>定义 + 每域内嵌 base64 根证书</td></tr>
+<tr><td class="mono">_certmgt_domain.txt</td><td>2497</td><td>允许安装（allowinstall=1）的两个证书域白名单</td></tr>
+<tr><td class="mono">_service_ctl.txt</td><td>2104</td><td>4 个域的<span class="tag t-info">能力矩阵</span>（可读版策略，与 sc.policy 同源）</td></tr>
+<tr><td>cert</td><td class="mono">（空）</td><td>0</td><td>空目录</td></tr>
+<tr><td>cert\wtls</td><td class="mono">（空）</td><td>0</td><td><span class="tag t-bad">缺失</span>WTLS（WAP 无线 TLS）根证书，本包未提供</td></tr>
+<tr><td>cert\x509</td><td class="mono">*.cer × 17</td><td>568–1244</td><td>HTTPS/WAP 浏览器信任锚</td></tr>
+<tr><td>drm</td><td class="mono">24 个定长二进制</td><td>96 / 240</td><td>OMA DRM 内容许可令牌（文件名 = 16 字符 URL-safe base64 许可 ID）</td></tr>
+</table>
+
+<div class="box warn">
+<b>关于 CG37.smg 的更正</b>：此前"该 smg 全 0xFF 空白"的判断不准确。<span class="mono">CG37.smg</span> 为 131 072 字节，<b>84.4% 是 0xFF</b>，但 <span class="mono">0x108C–0x6003</span> 是一张<b>完整的 cramfs 目录表</b>（可读到 <span class="mono">ezx_security.cfg / ezx_setup_version.txt / sc.policy / sc.resource / sc_DB.imap / sc_TAPI.imap / CFCAROOT...</span> 条目，mode=0x81A4、size 字段与目录内实际文件大小逐条吻合，如 ezx_setup_version.txt = 0x1E = 30 B）。<br>
+但<b>文件数据区全部缺失</b>：所有条目的块偏移都指向本文件之外，0x6003 之后为连续 0xFF。故这是一张"只有目录没有内容的存根镜像"，<b>无法从 smg 还原任何文件正文</b> —— CG37 目录里的内容只能来自另外的解包来源，回打包/刷机不可用。
+</div>
+
+<h2>2. 三层结构：可读文本 → 二进制表 → 运行库</h2>
+<pre>
+        ┌─────────────────────────── 人读层（打包时生成 / 审计用） ───────────────────────────┐
+        │ .policy\_devdomain.txt      4 个域 + 域类型 + 内嵌根证书（Motorola J2ME Root CA）      │
+        │ .policy\_certmgt_domain.txt  允许安装的证书域：MotorolaE2E、DOMAIN.162-1              │
+        │ .policy\_service_ctl.txt     4 个域 × 25 项 TAPI 能力（blanket / allow / session / oneshot）│
+        └───────────────────────────────────┬──────────────────────────────────────────────────┘
+                                            │ 同源、非同一副本（文本是策略的可读投影）
+        ┌───────────────────────────────────▼──────── 机器层（运行时被读） ───────────────────┐
+        │ sc.policy      54 B   25 条 × 2 B 权限记录 + 尾标 05 00      ← libsc_client.so 读取     │
+        │ sc_DB.imap   1356 B   50 条 id→DB 表名                     ← libsc_client.so 读取     │
+        │ sc_TAPI.imap  112 B   15 条 id→服务名                                          │
+        │ sc.resource  1486 B   25 条 UI 文案                        ← scui 读取（弹窗用）      │
+        └───────────────────────────────────┬──────────────────────────────────────────────────┘
+                                            │
+        ┌───────────────────────────────────▼──────── 执行层（隔壁 CG43 内） ─────────────────┐
+        │ libsc_client.so  sc_init / sc_perm_init / sc_perm_check ──┐                        │
+        │                                                          ├─ shmget + fork + execv ──→ sc_server
+        │ libsc_util.so    verify_permission_file / get_perms… ─────┘        （独立的判定进程）│
+        │                                                                                    │
+        │ security() = svc #0x9000df, cmd=0xF1E2D3C4  →  内核侧 EZX 安全模块（域类型持有者）     │
+        └────────────────────────────────────────────────────────────────────────────────────┘
+</pre>
+
+<h2>3. 权限判定链（反汇编证据）</h2>
+<p class="sub">下面每条结论都对应具体指令与符号地址，不是从字符串猜的。</p>
+
+<h3>3.1 谁发起检查</h3>
+<table>
+<tr><th>符号</th><th>地址 / 大小</th><th>行为</th></tr>
+<tr><td class="mono">sc_init / sc_cleanup</td><td class="mono">0x3074 / 0x3230</td><td>库初始化，挂接 SC 服务端 socket 与共享内存</td></tr>
+<tr><td class="mono">sc_perm_init</td><td class="mono">0x3618</td><td>读取配置目录（<span class="mono">sc.cfg</span>）建立本地缓存</td></tr>
+<tr><td class="mono">sc_perm_check</td><td class="mono">0x40AC</td><td><b>核心入口</b>：<span class="mono">sprintf("%s|%s", app, path)</span> 拼参数 → <span class="mono">shmget</span> → <span class="mono">fork</span>+<span class="mono">execv</span> 拉起 <span class="mono">sc_server</span>（路径由 <span class="mono">sc_util_get_sc_server_filename</span> 给出）→ <span class="mono">shmat</span> 取回结果 → <span class="mono">wait</span> 回收</td></tr>
+<tr><td class="mono">sc_perm_check_async / _bh</td><td class="mono">0x417C / 0x396C</td><td>异步版，回调式取结果（给 UI 线程不阻塞）</td></tr>
+<tr><td class="mono">security()</td><td class="mono">0x424C</td><td>内联汇编 <span class="mono">svc #0x9000df</span>，cmd 常量 <span class="mono">0xF1E2D3C4</span>，subcmd 1=get_domaintype / 3=set_domaintype</td></tr>
+<tr><td class="mono">security_get/set_domaintype</td><td class="mono">0x4478 / 0x44D4</td><td>取/设当前进程所在安全域（<b>值不在任何文件里，在内核</b>）</td></tr>
+<tr><td class="mono">security_enable_ac / getressid / get_processno</td><td class="mono">0x456C / 0x4514 / 0x441C</td><td>打开访问控制、取资源 id、取进程号</td></tr>
+</table>
+
+<h3>3.2 谁做判定：sc_server + libsc_util</h3>
+<p><span class="mono">sc_server</span>（9 500 B，用法串 <span class="mono">sc_server fullpath sid perm.</span> / <span class="mono">sc_server fullpath shm_id sid_start sid_num.</span>）自己<b>不含任何 sc.policy 字符串</b>，它只做一件事：打开该应用全路径对应的 <b><span class="mono">*.sc.perm</span></b> 文件、校验签名、读出 3 字节/条的权限记录、用 sid 检索、把结果写回共享内存。真正的解析全在 <span class="mono">libsc_util.so.1.0.0</span>（17 212 B，25 个导出符号）。</p>
+
+<pre>
+<b>sc_util_verify_permission_file(path, …)</b>   0x42B417F0 / 540 B
+  fopen(path,"rb") → __fxstat
+  if (size &lt; 0x14) 失败 ; if ((size-0x14) % 3 != 0) 失败     ; 魔数除法 0xAAAAAAAB
+  fread(头部 20 B)  → sp+0x28
+  malloc(size-20) ; fread(正文 size-20)
+  sc_util_get_private_key(&key,&len)                          ; 见 3.4
+  sc_util_perm_to_app_fullpath(perm) → 应用真实路径 ; __xstat → 应用大小
+  sc_util_gen_buffer(正文, count, key, 应用路径, 应用大小, …) ; 拼签名原料
+  sc_util_gen_sha1_result(…) → 20 B SHA1
+  memcmp(算出来的 20 B, 文件头 20 B) == 0 ? 返回 0 : 返回 0x418
+
+<b>sc_util_get_perms_from_perm_file(path, &amp;buf, &amp;count)</b>   0x42B42324 / 248 B
+  verify 通过后才继续
+  fopen ; fseek(fp, 0x14)          ; 跳过 20 字节签名头
+  __fxstat → malloc(size-20) → fread
+  *buf = 正文 ; *count = (size-20)/3    ; umull 0xAAAAAAAB + lsr #1 → 除以 3
+
+<b>sc_util_app_to_perm_fullpath(app)</b>   0x42B41A0C / 120 B
+  要求 app[0]=='/'
+  malloc(strlen+9) ; strcpy(app) ; strcat(".sc.perm")
+</pre>
+
+<div class="box ok">
+<b>结论（可直接复用的格式知识）</b><br>
+一个 <span class="mono">.sc.perm</span> 权限文件的硬格式 = <b>20 字节 SHA1 签名头 + N × 3 字节权限记录</b>（N = (文件长度−20)/3，必须整除，否则直接拒收）。<br>
+签名 = SHA1( 正文 + 应用全路径 + 应用文件大小 + 16 字节密钥 )，即"权限正文与这个可执行文件本身绑死"——把 perm 文件拷给另一个程序会验签失败。<br>
+存放位置：<span class="mono">EZX_APP_WRITE_PATH</span> = <span class="mono">/ezxlocal/download/appwrite/</span> 或 <span class="mono">%s/setup</span> 下，文件名 = 应用全路径 + <span class="mono">.sc.perm</span>。<br>
+<b>注意</b>：本目录的 <span class="mono">sc.policy</span>（54 B）不满足 (54−20)%3==0，<b>它不走这条签名通道</b>，而是被 <span class="mono">libsc_client.so</span> 直接读（该库内唯一命中 "sc.policy" 字面串的二进制），属于"全局策略"，与逐应用的 .sc.perm 是两条独立通路。
+</div>
+
+<h3>3.3 库里的路径模板（rodata 全量，15 条）</h3>
+<pre>
+.sc.perm          /proc/%d/maps        %s/sc_srv_clt_socket     /tmp/sc
+%s/%u%u%u         EZX_APP_WRITE_PATH   %s/setup                 %s/security/sc
+%s/sc             /ezxlocal/download/appwrite                /usr/SYSqtapp
+EZX_NATIVE_APP_PATH   %s/sc.cfg   %s/scui   %s/hash.dat   %s/sc_server
+</pre>
+<p class="sub">其中 <span class="mono">/proc/%d/maps</span> 用于按进程号反查应用可执行文件（<span class="mono">sc_util_pid_to_app_fullpath</span>）；<span class="mono">%s/%u%u%u</span> 拼 socket 名；<span class="mono">%s/hash.dat</span> 就是下面那把"私钥"。</p>
+
+<h3>3.4 最要命的一处：所谓"私钥"是本地随机数，存在 0777 文件里</h3>
+<pre>
+<b>sc_util_get_private_key(&amp;key, &amp;len)</b>   0x42B42728 / 544 B
+  路径 = sc_util_get_private_key_filename()      ; 配置目录/%s/hash.dat
+  access(path, F_OK) 失败且 errno==ENOENT ?
+        gettimeofday → srand → rand → 4 次采样凑 <b>16 字节</b>
+        fopen(path,"wb") → fwrite(16 B) → 返回这 16 字节
+  access(path, W_OK) 失败 ?
+        chmod(path, <b>0x1FF</b>)                      ; = 0777，人人可读写
+  fopen(path,"rb") → fread(16 B) → 返回这 16 字节
+</pre>
+<div class="box bad">
+<span class="tag t-bad">可伪造</span><b>这条链的信任是空的。</b>"私钥"不是编译进去的常量，而是设备首次运行时用 <span class="mono">gettimeofday()+rand()</span> 生成的 16 字节，落在 <span class="mono">hash.dat</span> 且被 <span class="mono">chmod 0777</span>。任何进程只要能读到这个文件（默认所有应用都能读），就能自己算 <span class="mono">SHA1(正文|应用路径|应用大小|hash.dat 内容)</span>，为自己写一份"合法签名"的 <span class="mono">.sc.perm</span>，从而把任意权限（含 <span class="mono">Initiate a voice connection</span>、<span class="mono">Read contact</span> 这类）授给自己。<br>
+同时 <span class="mono">.sc.perm</span> 的存放目录 <span class="mono">/ezxlocal/download/appwrite/</span> 是应用可写区（"download"），签名校验又是可选强度（无 HMAC、无盐、无版本号）——这套 SC 在用户态层面属于<b>机制完整、密钥缺失</b>。真正拦住越权的是内核那侧 <span class="mono">svc #0x9000df</span> 返回的域类型（untrusted 域拿到 perm 也只会按 untrusted 那 8 项拒绝执行）。
+</div>
+
+<h2>4. sc.policy（54 B）逐字节</h2>
+<pre>
+19 00 | 11 11 11 11 11 11 11 11 11 11 11 11 10 22 22 22 22 22 22 22 22 22 22 22 22 20
+      | 22 22 22 22 22 22 22 22 22 22 22 22 20 20 15 65 33 30 30 40 45 03 45 50 | 05 00
+</pre>
+<table>
+<tr><th>字段</th><th>值</th><th>说明</th></tr>
+<tr><td>count</td><td class="mono">0x0019 = 25</td><td>与 <span class="mono">_service_ctl.txt</span> 的 25 项、<span class="mono">sc.resource</span> 的 25 条文案数量完全一致</td></tr>
+<tr><td>记录区</td><td class="mono">25 × 2 B = 50 B</td><td>值型高度重复（12 个 0x11、11 个 0x22 起头），呈"每域一 nibble"的打包痕迹</td></tr>
+<tr><td>尾标</td><td class="mono">05 00</td><td>常量标记（尾随 u16），不是记录</td></tr>
+</table>
+<div class="box warn">
+<span class="tag t-warn">未闭合</span>50 字节载荷的<b>位域语义没有闭合</b>，我不给猜测性结论。<br>
+已排除的假说：把 2 字节拆成"4 个域各 1 nibble 权限级"。理由——该假说要求 untrusted 域对 8 项操作取 0 值（拒绝项：Call forward / Call divert / Hold existing / Get call list / Modify tasks / Modify contact / Read email / Modify email），而全部 50 字节里零值 nibble 只有 4 处（第 7、13、19、20 条附近），数量对不上。<br>
+可继续走的方向：该表的真正消费者是内核侧安全模块（<b>本包内没有任何 .ko，也没有第二处引用 sc.policy 的二进制</b>），要闭合位域必须拿到 EZX 内核镜像或其 security 模块源码，仅靠这份数据文件推不出。
+</div>
+
+<h2>5. 四个域的能力矩阵（.policy\_service_ctl.txt 原文结构）</h2>
+<p class="sub">四种授权词：<b>blanket</b>=首次询问后长期允许；<b>session</b>=本次会话内有效；<b>oneshot</b>=仅一次；<b>allow</b>=直接放行不询问。</p>
+<table>
+<tr><th>域</th><th>授权方式</th><th>覆盖操作</th></tr>
+<tr><td><b>untrusted</b><br><span class="sub">未签名/未知应用</span></td><td><span class="tag t-info">blanket</span></td><td>Accept a voice connection</td></tr>
+<tr><td></td><td><span class="tag t-info">blanket(oneshot)</span></td><td>Multiparty call, Get signal level, Modify calendar events</td></tr>
+<tr><td></td><td><span class="tag t-info">session</span></td><td>Resume an existing connection, Send point-point message, Read tasks, Read messages, Modify messages, Read contact</td></tr>
+<tr><td></td><td><span class="tag t-info">session(oneshot)</span></td><td>Query network status</td></tr>
+<tr><td></td><td><span class="tag t-info">blanket(session)</span></td><td>Initiate a GPRS connection, Initiate a CSD connection, Explicit call transfer, Terminate an existing connection, Read calendar events</td></tr>
+<tr><td></td><td><span class="tag t-info">allow</span></td><td>Initiate a voice connection</td></tr>
+<tr><td colspan="3" class="sub">↑ 未出现在上表 = 直接拒绝：<b>Call forward、Call divert、Hold an existing connection、Get call list、Modify tasks、Modify contact、Read email、Modify email</b>（8 项）</td></tr>
+<tr><td><b>operator</b><br><span class="sub">运营商域（CMCC）</span></td><td><span class="tag t-ok">blanket</span></td><td>全部 25 项（含 Read/Mofidy email、Call forward、Call divert、Hold、Get call list）</td></tr>
+<tr><td><b>manufacturer</b><br><span class="sub">制造商域（Motorola）</span></td><td><span class="tag t-ok">allow</span></td><td>全部 25 项，<b>且不弹窗</b>（比 operator 更硬）</td></tr>
+<tr><td><b>third party</b><br><span class="sub">第三方签名域</span></td><td><span class="tag t-warn">blanket</span></td><td>全部 25 项，但每次都要用户点同意（blanket 生效前需授权）</td></tr>
+</table>
+<div class="box">
+<b>能读出的实情</b>：运营商与制造商域是"全权 + 免打扰"，第三方域是"全权但要弹窗"，未签名应用只能得到一个很窄的语音/连接子集（打电话、接电话、GPRS/CSD 建链、多方通话、收信号、读通讯录/短信/日程），而 <b>转发/呼叫转移/保持/通话清单/邮件/改任务/改联系人一律不给</b>——这是 2007 年 CMCC 定制机对"未认证第三方应用"的标准收口：允许你碰"连接与阅读"，不允许你碰"转移与改写"。
+</div>
+
+<h2>6. 三张二进制表的字段还原</h2>
+
+<h3>6.1 sc.resource（1486 B）：UI 文案表</h3>
+<pre>
++0x00 u16 count = 25      +0x02 u16 pool_off = 0x0098      +0x04 u16 pad
++0x06 … 表区：24 条 (u16 块长, u32 块尾偏移)  = 6 B/条 → 0x06–0x96
+              第 25 条只存块长（u16 @0x96），块尾取文件末尾
++0x98 … 字符串池：每条 "TXT_RID_LABEL_xxx\0English text\0"
+</pre>
+<p class="sub">25 条文案顺序（与 <span class="mono">_service_ctl</span> 的操作集同一批，但排列不同）：ACCEPT_A_VOICE_CONNECTION → CALL_FORWARD → INITIATE_A_VOICE_CONNECTION → SEND_POINT_MINUS_POINT_MESSAGE → QUERY_NETWORK_STATUS → RESUME_AN_EXISTING_CONNECTION → EXPLICIT_CALL_TRANSFER → INITIATE_A_GPRS_CONNECTION → INITIATE_A_CSD_CONNECTION → CALL_DIVERT → TERMINATE_AN_EXISTING_CONNECTION → GET_CALL_LIST → GET_SIGNAL_LEVEL → HOLD_AN_EXISTING_CONNECTION → MULTIPARTY_CALL → READ_CONTACT → MODIFY_CONTACT → READ_CALENDAR_EVENTS → MODIFY_CALENDAR_EVENTS → READ_MESSAGES → MODIFY_MESSAGES → READ_EMAIL → MODIFY_EMAIL → READ_TASKS → MODIFY_TASKS。每条声明长度与实际块长逐条吻合。</p>
+
+<h3>6.2 sc_DB.imap（1356 B，50 条）：主库表权限映射</h3>
+<pre>
++0x00 u16 count = 50
+每条：u16 id | u16 len | u16 pad | len 字节 ASCII 表名        总消耗 1356/1356 B，零余量
+</pre>
+<p class="sub">id 8 位成对出现，<b>同表一读一写</b>：0x10/0x11 一组跨 25 对（main.db 与 temp.db）。</p>
+<table>
+<tr><th>id</th><th>目标（main 库）</th><th>id</th><th>目标（temp 库）</th></tr>
+<tr><td>0x10/0x11</td><td class="mono">CL_Address</td><td>0x10/0x11</td><td class="mono">fixdial_table</td></tr>
+<tr><td></td><td class="mono">CL_Basic, CL_Category2Contact, CL_Category, CL_Content</td><td></td><td class="mono">sim_table</td></tr>
+<tr><td></td><td class="mono">CL_FreqAddress, CL_FreqCall, CL_FreqEmail, CL_FreqMsg, CL_Recipients, CL_VoiceTag</td><td></td><td></td></tr>
+<tr><td></td><td class="mono">cal_table_event, cal_table_exception, cb_table_in_flash</td><td></td><td></td></tr>
+<tr><td></td><td class="mono">ems_simcard_table_in_ram, ems_table_in_flash, mail</td><td></td><td></td></tr>
+<tr><td></td><td class="mono">mms_autodw_table_in_flash, mms_table_in_flash, msgctr_folder_table</td><td></td><td></td></tr>
+<tr><td></td><td class="mono">track, wap_msg_table_in_flash, task_table_task</td><td></td><td></td></tr>
+</table>
+<p class="sub">语义：SC 不让应用自由读数据库，而是按这张表把"库.表"抽象成 id，策略里按 id 授权——所以第三方应用读联系人/短信/日程走的就是 id 0x10/0x11 这一对（读=0x10、写=0x11）。<span class="mono">_in_flash / _in_ram</span> 后缀说明这些表一个在 flash、一个在内存里，重启后行为不同（短信/彩信主体落 flash，SIM 卡短消息在 ram）。</p>
+
+<h3>6.3 sc_TAPI.imap（112 B，15 条）</h3>
+<pre>
++0x00 u16 count = 15
+每条：u16 id | u16 len | u16 pad | ASCII 名
+实测：id=0x01→"0"、0x02→"1" … 0x0F→"14"     （共 15 条，消耗 112 B）
+</pre>
+<div class="box warn"><span class="tag t-warn">未闭合</span>名字串直接是 <span class="mono">"0"…"14"</span>，即<b>把 id 减一的十进制值当名字</b>。它更像是给上层做"sid 段基址"的占位表（<span class="mono">sc_server</span> 的批处理用法串是 <span class="mono">shm_id sid_start sid_num</span>，正好需要连续 sid 段），而不是真正的服务名映射。要闭合需要 TAPI 库侧调用点，本包不易取证。</div>
+
+<h2>7. 证书信任锚（cert\x509，17 张）</h2>
+<p class="sub">全部为裸 DER 的 .cer，无 PEM 包裹；<span class="mono">cert\wtls\</span> 目录为空 → WAP over WTLS 这条路的根证书在本包缺失。</p>
+<table>
+<tr><th>文件</th><th>主题 / 签发者</th><th>有效期</th><th>密钥</th><th>状态</th></tr>
+<tr><td class="mono">CFCAROOT.cer</td><td>C=CN,O=CFCA Root CA（自签）</td><td>2000-06-12 → 2020-06-12</td><td>1032 bit</td><td><span class="tag t-bad">已过期</span></td></tr>
+<tr><td class="mono">CFCAPOLICY.cer</td><td>C=CN,O=CFCA Policy CA ← CFCA Root CA</td><td>同上</td><td>1032 bit</td><td><span class="tag t-bad">已过期</span></td></tr>
+<tr><td class="mono">CFCAOPERATION.cer</td><td>C=CN,O=CFCA Operation CA ← Policy CA</td><td>同上</td><td>1032 bit</td><td><span class="tag t-bad">已过期</span></td></tr>
+<tr><td class="mono">CMCC Sub-CA.cer</td><td>C=CN,ST=BEIJING,O=China Mobile Communications Corp.,OU=YANFA,CN=China Mobile Sub-CA ← <b>China Mobile Root CA</b></td><td>2005-12-31 → 2021-12-31</td><td>1032 bit</td><td><span class="tag t-bad">已过期</span>（Root 不在本包）</td></tr>
+<tr><td class="mono">kms.cer</td><td>C=US,O=Ofoto, Inc.,CN=secure.kodakmobile.com.cn ← VeriSign International Server CA Class 3</td><td>2005-07-07 → 2006-07-07</td><td>1032 bit</td><td><span class="tag t-bad">仅 1 年寿命</span></td></tr>
+<tr><td class="mono">SifangStockTrade.cer</td><td>C=CN,ST=Shanghai,O=Jettronic Ltd,CN=Jettronic（自签，serial=00）</td><td>2003-07-17 → 2023-07-12</td><td>1032 bit</td><td><span class="tag t-warn">自签私有 CA</span></td></tr>
+<tr><td class="mono">Entrust Secure Server.cer</td><td>Entrust.net Secure Server CA（自签）</td><td>1999-05-25 → 2019-05-25</td><td>1032 bit</td><td><span class="tag t-bad">已过期</span></td></tr>
+<tr><td class="mono">GTE CyberTrust Global Root.cer</td><td>GTE CyberTrust Global Root（自签）</td><td>1998-08-13 → 2018-08-13</td><td>1032 bit</td><td><span class="tag t-bad">已过期</span></td></tr>
+<tr><td class="mono">RSA Secure Server CA.cer</td><td>RSA Data Security Secure Server CA（自签）</td><td>1994-11-09 → 2010-01-07</td><td>1008 bit</td><td><span class="tag t-bad">已过期</span></td></tr>
+<tr><td class="mono">Thawte Server CA.cer</td><td>Thawte Server CA（自签）</td><td>1996-08-01 → 2020-12-31</td><td>1032 bit</td><td><span class="tag t-bad">已过期</span></td></tr>
+<tr><td class="mono">Thawte Premium Server CA.cer</td><td>Thawte Premium Server CA（自签）</td><td>1996-08-01 → 2020-12-31</td><td>1032 bit</td><td><span class="tag t-bad">已过期</span></td></tr>
+<tr><td class="mono">Verisign Class 3 PPCA.cer</td><td>Class 3 Public Primary CA（自签）</td><td>1996-01-29 → 2028-08-01</td><td>1032 bit</td><td><span class="tag t-warn">经典根</span></td></tr>
+<tr><td class="mono">Verisign Class 3 PPCA - G2.cer</td><td>Class 3 PPCA - G2（自签）</td><td>1998-05-18 → 2028-08-01</td><td>1032 bit</td><td><span class="tag t-warn">经典根</span></td></tr>
+<tr><td class="mono">Verisign Class 3 PPCA - G3.cer</td><td>Class 3 PPCA - G3（自签）</td><td>1999-10-01 → 2036-07-16</td><td>2048 bit</td><td><span class="tag t-ok">仍有效</span></td></tr>
+<tr><td class="mono">Versign Class 1 PPCA - G3.cer</td><td>Class 1 PPCA - G3（自签）</td><td>1999-10-01 → 2036-07-16</td><td>2048 bit</td><td><span class="tag t-ok">仍有效</span></td></tr>
+<tr><td class="mono">Versign Class 2 PPCA - G2.cer</td><td>Class 2 PPCA - G2（自签）</td><td>1998-05-18 → 2028-08-01</td><td>1032 bit</td><td><span class="tag t-warn">经典根</span></td></tr>
+<tr><td class="mono">Versign Class 4 PPCA.cer</td><td>Class 4 PPCA - G2（自签）</td><td>1998-05-18 → 2018-05-18</td><td>1032 bit</td><td><span class="tag t-bad">已过期</span></td></tr>
+</table>
+
+<div class="box">
+<b>三类用途，别混为一谈：</b>
+<ul>
+<li><b>运营商自有 PKI（CMCC Sub-CA、CFCA 三张）</b>：给移动自有业务（掌上营业厅、手机证券/支付）做服务端证书链验证。CFCA 是中国金融认证中心，被塞进手机说明当年要跑"手机银行/手机支付"类应用；三张链成 Root→Policy CA→Operation CA 的标准三级结构，但<b>2020 年集体到期</b>。</li>
+<li><b>境外老牌 SSL 根（Entrust / GTE / RSA / Thawte ×2 / VeriSign ×7）</b>：2007 年浏览器信任库的标准套餐，覆盖 https 与 WAP 网关。注意三张文件名把 "VeriSign" 拼成 <span class="mono">Versign</span>（原始包内文件名就写错了，证书主体字段是对的），这种"名字错但能加载"的痕迹说明证书是按目录扫描装的，不校验文件名。</li>
+<li><b>两个业务特化证书</b>：<span class="mono">kms.cer</span> = <span class="mono">secure.kodakmobile.com.cn</span>（Ofoto/柯达手机相册 KMS，手机端上传照片到柯达相册服务用），典型的一年期商业证书；<span class="mono">SifangStockTrade.cer</span> = 上海 Jettronic（四方）自签证书，用于手机炒股/证券交易客户端的服务器校验——<b>自签 + serial=00 + 20 年有效期</b>，等于没有第三方背书，只在"预置了这张证书的手机"上成立。</li>
+</ul>
+<b>与 .policy 域证书是两套体系</b>：<span class="mono">_devdomain.txt</span> 里内嵌的根证书是 <span class="mono">Motorola J2ME Root CA</span>（2000-01-01 → 2037-12-31），用途是给 MIDlet/应用的签名做域归属判定（决定它算 manufacturer 还是 third party），而 x509 目录里这 17 张是给浏览器/HTTPS 用的信任锚。前者进策略，后者进 TLS。
+</div>
+
+<h2>8. DRM 许可（drm\，24 个）</h2>
+<p class="sub">文件名 = 16 字符 URL-safe base64（末尾常带 <span class="mono">=</span>），即许可 ID；内容是<b>定长二进制，不是文本</b>。</p>
+<table>
+<tr><th>类型</th><th>数量</th><th>结构（实测字节）</th></tr>
+<tr><td>常规许可</td><td>23 个 × 96 B</td><td>0x00–0x0F 16 B 随机 ID（每文件不同，如 <span class="mono">38 D4 53 F2 2B B5 08 33 B5 20 DD EB 4E E2 B8 43 B5</span>）；0x14 起 <span class="mono">10 00 06 28</span>；0x18 起 8 B 哈希残段；0x28 起权限/计数器；尾部整块 0，最后 <span class="mono">01 00</span> 标记</td></tr>
+<tr><td>复合许可</td><td>1 个 × 240 B</td><td>0x00–0x27 40 B 头部（含 <span class="mono">01 00 01 00 01 00 01 00</span> 四组标志）；随后 0x28 起每 48 B 一条、以 <span class="mono">10 00 00 00</span> 开头，共 4 条（0x28 / 0x60 / 0x90 / 0xC0）→ <b>一份许可里 4 项授权</b>（OMA DRM 的多权限打包）</td></tr>
+</table>
+<p class="sub">这批许可是"已激活的授权状态"（每台机器/每份内容生成一次），随固件预置意味着出厂即带一批 OMA DRM 内容的播放权。<b>计数更正</b>：本次实测 <span class="mono">os.listdir</span> 为 24 个（23×96 + 1×240），早前记录的"25 个"不成立，以 24 为准。</p>
+
+<h2>9. 谁在读这些文件（字符串互证）</h2>
+<table>
+<tr><th>文件</th><th>消费者</th><th>方式</th></tr>
+<tr><td class="mono">sc.policy</td><td class="mono">CG43\usr\lib\libsc_client.so.1.0.0</td><td>全包内唯一命中该字面串的二进制；配置目录拼接后直接读</td></tr>
+<tr><td class="mono">sc_DB.imap / sc_TAPI.imap</td><td class="mono">libsc_client.so</td><td>运行时拼 <span class="mono">%s/sc_%s.imap</span>，故字面串检索会误报"无引用"</td></tr>
+<tr><td class="mono">sc.resource</td><td class="mono">CG43\usr\SYSqtapp\security\sc\scui</td><td>权限弹窗取文案（TXT_RID_LABEL_*）</td></tr>
+<tr><td class="mono">sc.cfg / hash.dat</td><td class="mono">libsc_util.so.1.0.0</td><td>配置 + 16 字节签名密钥</td></tr>
+<tr><td class="mono">cert\x509\*</td><td class="mono">libezx-cmseccert.so / libezxcm.so / libezxdrmsp.so / libezxappbase.so</td><td>HTTPS/DRM/CM 证书链验证</td></tr>
+<tr><td>整个 <span class="mono">/usr/securesetup</span></td><td class="mono">acpolicy.cfg、flashmem.map、init.d\ezxenvr.sh、init.d\mountfs.sh、rc2.d\S65am.sh</td><td>开机挂载 + ACPolicy 域声明 + 安全服务启动</td></tr>
+</table>
+
+<h2>10. 结论与可利用面（按威胁排序）</h2>
+<table>
+<tr><th>#</th><th>发现</th><th>后果</th><th>定级</th></tr>
+<tr><td>1</td><td><b>.sc.perm 的"私钥"= 本地 16 字节随机数，明文存于 <span class="mono">hash.dat</span>，chmod 0777</b>（sc_util_get_private_key 反汇编直接证实）</td><td>任何能读该文件的应用都可自签 <span class="mono">.sc.perm</span>，给自己发任意 SC 权限；签名算法为裸 SHA1(正文|路径|大小|密钥)，无 HMAC/盐/版本</td><td><span class="tag t-bad">高</span></td></tr>
+<tr><td>2</td><td><span class="mono">.sc.perm</span> 落在 <span class="mono">/ezxlocal/download/appwrite/</span>（应用可写区）</td><td>无需刷机即可投递权限文件，形成"用户态提权链"（受限于内核域类型）</td><td><span class="tag t-bad">高</span></td></tr>
+<tr><td>3</td><td>域类型由 <span class="mono">svc #0x9000df</span> 私有系统调用在内核侧持有</td><td>这是整套机制唯一真正硬的地方：改文件改不了"我是哪个域"，越权最终被 untrusted 的 8 项拒绝挡住；反过来，只要拿到内核镜像即可完全改写判定</td><td><span class="tag t-warn">中（机制依赖内核）</span></td></tr>
+<tr><td>4</td><td>17 张证书里 9 张已过期（CFCA 全链 2020、CMCC Sub-CA 2021、kms 2006、Entrust 2019、GTE 2018、RSA 2010、Thawte 2020、Class 4 2018）</td><td>设备若被复用为联网终端，HTTPS/WAP 校验会大面积失败；同时说明这套信任库自 2007 年后从未更新</td><td><span class="tag t-warn">中</span></td></tr>
+<tr><td>5</td><td><span class="mono">cert\wtls\</span> 为空</td><td>WTLS（WAP 1.x 无线 TLS）链路无根证书，当年应依赖网关侧；本包缺失即无法验证 WTLS 服务端</td><td><span class="tag t-warn">中</span></td></tr>
+<tr><td>6</td><td>24 个 DRM 许可预置在系统只读分区</td><td>出厂即带内容授权，许可 ID 可枚举；主体是"已签发的使用权"，与设备/内容绑定，泄露价值有限但可做指纹</td><td><span class="tag t-info">低-中</span></td></tr>
+<tr><td>7</td><td>策略把"转移/改写"类能力（Call forward、Call divert、Hold、Get call list、Modify contact、Read/Modify email、Modify tasks）对 untrusted 全拒</td><td>CMCC 定制收口明确：第三方应用可"连接+阅读"，不可"转移+改写"——这是本目录最核心的产品意图</td><td><span class="tag t-info">设计意图</span></td></tr>
+</table>
+
+<h2>11. 未闭合项（如实标注）</h2>
+<ul>
+<li><b>sc.policy 的位域</b>："4 域各 1 nibble"假说被数据否定（零值 nibble 仅 4 处 vs untrusted 应拒 8 项）。消费者在内核侧安全模块，<b>本包内 0 个 .ko</b>，仅凭数据文件无法闭合；需 EZX 内核镜像。</li>
+<li><b>sc_TAPI.imap 的语义</b>：15 条名字串是 <span class="mono">"0"…"14"</span>（id−1 的十进制），更像 sid 段占位而非服务名；要闭合需 TAPI 调用侧代码。</li>
+<li><b>wtls 目录为空</b>：WTLS 根证书在本包缺失，无法判断是被裁剪还是本来就不随包分发。</li>
+<li><b>CG37.smg 与目录内容不同源</b>：smg 只有 cramfs 目录表（条目 size 与实际文件逐一吻合），数据区（0x6003 之后）全 0xFF，故目录内容来自其他解包来源；回打包不可用此 smg。</li>
+<li><b>DRM 计数</b>：实测 24 个（23×96 + 1×240），此前"25 个"的记录作废。</li>
+<li><b>时间戳跨分区不一致</b>：CG37 = 2007-08-07 17:29:55，CG42 = 2007-08-29 15:02:47，相差 22 天 → 各分区不是同一时刻打包，本目录内容属更早批次。</li>
+</ul>
+
+<h2>12. 复现方式</h2>
+<pre>
+cg37_dump.py        一键导出本报告全部表格（目录树 / 三份文本 / sc.policy 逐条 / sc.resource 25 条 /
+                    sc_DB 50 条 / sc_TAPI 15 条 / 17 张证书全字段 / DRM 头部）→ CG37_安全设置解码.txt
+cg37_certs.py       证书 DER 解析器（cert() / res()），无 pyelftools 依赖
+scutil_disasm.py    libsc_util.so 的 section/导出符号/rodata 全字符串 + 权限文件三函数逐指令反汇编
+sc_find.py          libsc_client.so 按 .dynsym 逐函数反汇编（带 PLT 名与字面串注解，用法：python sc_find.py 0x地址）
+srv_sym.py          sc_server 的 .dynsym/.dynstr 全量导出（证其只依赖 libsc_util + libc）
+</pre>
+
+<div class="ftr">
+CG37 专题 · 基于 E6E_CMCC_Nolock_R535C12_G_11.85.06R 无锡解包素材；所有二进制格式均由反汇编与逐字节核对得出，未使用任何外部 DOC 或厂商文档。<br>
+数据落盘：<span class="mono">CG37_安全设置解码.txt</span>（全量表格）；姊妹报告：<span class="mono">逆向分析报告_usr_setup设备管理树.html</span>（CG43 OMA-DM 树）、<span class="mono">全量逆向分析报告_R535C12_CMCC_Nolock.html</span>（整包）。
+</div>
+
+</div></body></html>

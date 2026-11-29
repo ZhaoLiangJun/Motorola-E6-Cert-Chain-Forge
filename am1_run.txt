@@ -1,0 +1,83 @@
+$ ls -l /usr/SYSqtapp
+ls -l /usr/SYSqtapp
+
+total 23
+
+drwxr-xr-x    1 ezx      ezx            20 Jan  1 00:00 addressbook
+
+drwxr-xr-x    1 ezx      ezx            24 Jan  1 00:00 alarmclock
+
+drwxr-xr-x    1 ezx      ezx           132 Jan  1 00:00 am
+
+drwxr-xr-x    1 ezx      ezx            64 Jan  1 00:00 amts
+
+drwxr-xr-x    1 ezx      ezx           312 Jan  1 00:00 ap_tcmd
+
+drwxr-xr-x    1 ezx      ezx            24 Jan  1 00:00 bluetooth
+
+drwxr-xr-x    1 ezx      ezx             0 Jan  1 00:00 browser
+
+drwxr-xr-x    1 ezx      ezx            24 Jan  1 00:00 calculator
+
+drwxr-xr-x    1 ezx      ezx            20 Jan  1 00:00 calendar
+
+drwxr-xr-x    1 ezx      ezx            20 Jan  1 00:00 camera
+
+drwxr-xr-x    1 ezx      ezx             0 Jan  1 00:00 certificates
+
+drwxr-xr-x    1 ezx      ezx             0 Jan  1 00:00 cmsec
+
+drwxr-xr-x    1 ezx      ezx             0 Jan  1 00:00 dict
+
+drwxr-xr-x    1 ezx      ezx            36 Jan  1 00:00 dm
+
+drwxr-xr-x    1 ezx      ezx            68 Jan  1 00:00 dmfota
+
+drwxr-xr-x    1 ezx      ezx            72 Jan  1 00:00 drm
+
+drwxr-xr-x    1 ezx      ezx            16 Jan  1 00:00 dynamicidle
+
+drwxr-xr-x    1 ezx      ezx            20 Jan  1 00:00 email
+
+drw
+
+$ ls -l /usr/SYSqtapp/am
+ls -l /usr/SYSqtapp/am
+
+total 653
+
+-r--r--r--    1 ezx      ezx          2936 Jan  1 00:00 SysMenuTree
+
+-r--r--r--    1 ezx      ezx          4764 Jan  1 00:00 SysMime
+
+-r--r--r--    1 ezx      ezx         23503 Jan  1 00:00 SysRegistry
+
+-rwxr-xr-x    1 ezx      ezx        590596 Jan  1 00:00 am
+
+-rwxr-xr-x    1 ezx      ezx         21500 Jan  1 00:00 idlefetchdb
+
+-rwxr-xr-x    1 ezx      ezx         24032 Jan  1 00:00 statmemprog
+
+[root] #
+
+$ ls -la /usr/SYSqtapp/am
+ls -la /usr/SYSqtapp/am
+
+total 653
+
+-r--r--r--    1 ezx      ezx          2936 Jan  1 00:00 SysMenuTree
+
+-r--r--r--    1 ezx      ezx          4764 Jan  1 00:00 SysMime
+
+-r--r--r--    1 ezx      ezx         23503 Jan  1 00:00 SysRegistry
+
+-rwxr-xr-x    1 ezx      ezx        590596 Jan  1 00:00 am
+
+-rwxr-xr-x    1 ezx      ezx         21500 Jan  1 00:00 idlefetchdb
+
+-rwxr-xr-x    1 ezx      ezx         24032 Jan  1 00:00 statmemprog
+
+[root] #
+
+saved: am1.log
+rc=0

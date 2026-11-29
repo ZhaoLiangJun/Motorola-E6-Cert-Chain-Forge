@@ -1,0 +1,185 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>逆向分析报告 · EZX OMA-DM 设备管理树（usr/setup）</title>
+<style>
+  :root{--ink:#16202b;--sub:#5b6a7a;--line:#dfe6ee;--bg:#f6f8fa;--accent:#0b4f8a;--warn:#a3541a;--ok:#1d6b45}
+  *{box-sizing:border-box}
+  body{margin:0;padding:36px 44px 72px;background:#fff;color:var(--ink);
+       font:15px/1.75 "Segoe UI","Microsoft YaHei",sans-serif;max-width:1180px;margin:0 auto}
+  h1{font-size:25px;margin:0 0 6px;letter-spacing:.3px}
+  .lead{color:var(--sub);font-size:13.5px;margin-bottom:26px}
+  h2{font-size:17.5px;margin:38px 0 12px;padding-left:11px;border-left:4px solid var(--accent)}
+  h3{font-size:15px;margin:22px 0 8px;color:var(--accent)}
+  p{margin:9px 0}
+  table{width:100%;border-collapse:collapse;margin:12px 0;font-size:13.2px}
+  th,td{border:1px solid var(--line);padding:7px 10px;vertical-align:top;text-align:left}
+  th{background:var(--bg);font-weight:600;color:#22303d}
+  code,mono{font-family:Consolas,"Cascadia Mono",monospace;font-size:12.6px;background:#f2f5f8;padding:1px 5px;border-radius:3px;color:#0d3a63}
+  .box{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:14px 18px;margin:14px 0}
+  .kv{display:grid;grid-template-columns:160px 1fr;gap:2px 14px;font-size:13.4px}
+  .kv b{color:var(--sub);font-weight:600}
+  .tag{display:inline-block;font-size:11.5px;padding:1px 8px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--sub);margin-right:6px}
+  .tag.r{border-color:#e7c4ab;color:var(--warn);background:#fdf6f1}
+  .tag.g{border-color:#bfdccb;color:var(--ok);background:#f1f8f4}
+  pre{background:#0f1c26;color:#d6e4ef;padding:14px 16px;border-radius:8px;overflow-x:auto;font-family:Consolas,monospace;font-size:12.4px;line-height:1.65}
+  pre .c{color:#7fa5c0}
+  ul{margin:8px 0 8px 22px;padding:0}
+  li{margin:4px 0}
+  .flow{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch;margin:16px 0}
+  .card{flex:1 1 210px;border:1px solid var(--line);border-radius:8px;padding:11px 13px;background:#fff}
+  .card h4{margin:0 0 6px;font-size:13.4px;color:var(--accent)}
+  .card p{font-size:12.4px;color:var(--sub);margin:0}
+  .arrow{align-self:center;color:#a9b8c6;font-size:19px;padding:0 2px}
+  .note{border-left:3px solid var(--warn);background:#fdf8f3;padding:10px 14px;font-size:13.2px;border-radius:0 6px 6px 0;margin:14px 0}
+  .foot{margin-top:46px;border-top:1px solid var(--line);padding-top:12px;color:var(--sub);font-size:12.4px}
+</style>
+</head>
+<body>
+
+<h1>逆向分析报告：<code>/usr/setup</code> 是什么</h1>
+<div class="lead">
+目标固件：<mono>E6E_CMCC_Nolock_R535C12_G_11.85.06R\CG43</mono>（摩托罗拉 EZX 平台 / 中国移动定制，ARM + Qt/EZX，只读根文件系统分区）
+分析对象：<mono>CG43\usr\setup</mono> 下 6 个文件 · 分析方式：静态逆向（字符串/符号 + 格式还原 + 与同固件二进制互证）
+</div>
+
+<div class="box">
+<div class="kv">
+  <b>一句话结论</b><span>这 6 个文件不是给用户看的配置，而是<b>手机端 OMA DM（SyncML 设备管理）客户端的“设备管理树（DMT）出厂定义 + 初始实例数据”</span></b>。运营商（中国移动）的 DM/OTA 服务器通过它读写手机的网络、邮件、WLAN、书签、甚至固件升级通道。
+  <b>归属子系统</b><span>Motorola CAF DM Engine（源码路径 <code>/vobs/jem/caf/dm/src/dmengine/…</code>），运行时库 <code>libdmnative.so</code> / <code>libdmssession.so</code>，宿主进程 <code>/usr/SYSqtapp/dm/dm</code>
+  <b>挂载属性</b><span><code>mount -t cramfs /dev/roflash3 /usr/setup</code> —— factory 只读模板分区（镜像是“出厂种子”，不是运行时状态）
+  <b>风险面</b><span>树里有 <b>21 个服务器可直接 Exec 的节点</b>、<b>4 条完整固件/FLASH 远程刷写链路</b>、可读的 <b>IMSI/本机号码/车牌</b>，以及 <b>WLAN 密码节点</b>；ACL 用通配 <code>*</code> 全放行
+</div>
+</div>
+
+<h2>1. 六个文件各自干什么</h2>
+<table>
+<tr><th style="width:150px">文件</th><th style="width:74px">大小</th><th>本质与作用</th><th style="width:230px">逆向证据</th></tr>
+<tr>
+  <td><code>root.mdf</code></td><td>40902</td>
+  <td><b>树的“模式定义”（DDT/MDF 文本版）</b>。按 URI 逐条列出 435 个管理对象的 <code>type</code>（node/chr/int/bool/bin）、<code>access</code>（Get/Replace/Add/Delete/Exec）、<code>mime</code>、<code>maxLen</code>、<code>default</code>、枚举取值域。相当于整个远程管理面的“白名单 + 类型契约”。</td>
+  <td><code>[.]</code> / <code>type:node</code> / <code>access:Get,Replace,Add,Delete,Exec</code> 的纯文本格式；引擎字符串表含 <code>/root.mdf</code>、<code>root.mdf</code></td>
+</tr>
+<tr>
+  <td><code>root.bmdf</code></td><td>10177</td>
+  <td><b>同一棵树定义预编译后的二进制形式</b>：头部 2×u32（文件总长 <code>0x27C1</code>=10177、字符串池起点 <code>0x1C97</code>），随后是定长记录表（把 type 与 access 位图打包进 32 位，例如 <code>0x001F0005</code> = node + 全权限 <code>0x1F</code>），偏移指向池内的名字、默认值、枚举串（<code>.|DevDetail|DevTyp|phone|DspV|FlexV|…</code>）。用于快速建树，省去启动时解析文本。</td>
+  <td>头部与字符串池实测；池内顺序与 root.mdf 逐条对应；<code>*.bmdf</code> 出现在 <code>libezxappbase.so</code> 的资源/文件类型过滤串中</td>
+</tr>
+<tr>
+  <td><code>fstab</code></td><td>212</td>
+  <td><b>树的分片装载表</b>：把 DMT 的子 URI 映射到独立 WBXML 文件，并规定“父节点必须排在子节点之前、每个 .wbxml 不得重叠”。当前只切两片：<code>.</code> → <code>root.wbxml</code>，<code>./DevDetail</code> → <code>devdetail.wbxml</code>。</td>
+  <td>文件自带注释：<code>#PATH FILENAME (MUST END WITH .WBXML) … ALso parent URI must BEFORE child URI</code>；引擎字符串 <code>/fstab</code></td>
+</tr>
+<tr>
+  <td><code>root.wbxml</code></td><td>306</td>
+  <td><b>树根分片的实例数据</b>（WBXML 压缩 XML）：8 个节点——根 <code>.</code>、<code>DevInfo</code>（含 <code>DmV=1.1.2</code>、<code>Man=Motorola</code>）、<code>Ext</code>、<code>SyncML</code>、<code>Con</code>、<code>DMAcc</code>，每个节点带 type + ACL 位图 + format。</td>
+  <td>按实测 token 语法解出（见第 4 节）；<code>DevInfo/DmV=1.1.2</code> 正是 OMA DM 协议版本串</td>
+</tr>
+<tr>
+  <td><code>devdetail.wbxml</code></td><td>8591</td>
+  <td><b>DevDetail 分片的实例数据</b>（186 个节点）：设备身份（<code>DevTyp=phone</code>、<code>HwV=1.0</code>、<code>OEM=Motorola</code>、<code>SwV/FwV/FlexV</code>）、承载/APN 能力、<b>四大升级对象</b>、<b>全部运营商配置子树</b>（Conn/IntProfs/DataSync/Msg/IM/WLAN/Opera/DynamicURL/PMF）、<b>个人信息</b>（CarId/CarName/IMSI/PhNum）、URI 长度约束（<code>MaxDepth=20</code>、<code>MaxSegLen=128</code>、<code>MaxTotLen=255</code>）。里面已经实装了 CMCC 内容：<code>monternet.com</code> 的书签/铃声/壁纸/彩信相册入口、SyncML 配置档等。</td>
+  <td>解出的真实取值：<code>URL=http://photo.monternet.com/web/album/index.jsp</code>、<code>Name=RingTone1/2/3</code>、<code>/usr/SYSqtapp/dm/agents/libezxdmagentsimautoconfig.so</code></td>
+</tr>
+<tr>
+  <td><code>acl.txt</code></td><td>42</td>
+  <td><b>默认访问控制表</b>：<code>[.]</code> 根节点上 <code>Replace=*&amp;Get=*&amp;Add=*&amp;Delete=*&amp;Exec=*</code>，即对任意 principal（通配 <code>*</code>）在全部操作上放行——本 Nolock 定制版在 ACL 层没有任何限制。引擎另有 <code>/acl.dat</code>（其编译/持久化形式）。</td>
+  <td>引擎字符串表同时含 <code>/acl.txt</code> 与 <code>/acl.dat</code>，以及 <code>DmtAcl / DMAclManager / IsPermitted</code> 等符号</td>
+</tr>
+</table>
+
+<h2>2. 证据链：谁在读这些文件</h2>
+<div class="box">
+<div class="kv">
+  <b>读取入口</b><span><code>libdmnative.so.02.00.00</code> 内含错误串 <code>Environment variable dm_setting_root is not set</code> 以及 <code>/fstab</code>、<code>/root.mdf</code>、<code>/acl.txt</code>、<code>devdetail_gen.wbxml</code> —— 说明引擎用“<b>环境变量给的目录 + 固定文件名</b>”拼路径。</span>
+  <b>目录来源</b><span><code>etc/init.d/ezxenvr.sh</code> 第 70–72 行：<code>export dm_setting_root=${EZX_APP_WRITE_PATH}/setup/</code>、<code>export dm_setting_plugin=/usr/lib/ezx/lib/dm_plugin</code>（<code>EZX_APP_WRITE_PATH=/ezx_user/download/appwrite/</code>）</span>
+  <b>出厂源</b><span><code>etc/init.d/mountfs.sh</code> 第 59–67 行：<code>mount -t cramfs /dev/roflash3 /usr/setup</code>、<code>/dev/roflash4 /usr/securesetup</code></span>
+  <b>宿主进程</b><span><code>/usr/SYSqtapp/dm/dm</code>（43 KB，EZX Qt 应用，动态链接 <code>libdmnative.so.02</code>）；其字符串含 <code>./DevDetail/Ext/Conf/PMF/Agents/</code>、<code>/library</code>、<code>filename(omacp)</code>、<code>filename(syncmldm)</code> —— 启动时遍历树里的 Agents 节点并 <code>dlopen</code> 对应插件。</span>
+  <b>插件层</b><span><code>usr/lib/ezx/lib/dm_plugin/sysplugins.ini</code> 把 URI 绑到实现库：<code>DevDetail/FwV</code>→<code>libezxdmdevplugin.so</code>，<code>…/FirmwareUpdate/DownloadAndUpdate</code>→<code>libezxfotaplugin.so</code>，<code>…/Msg/Profiles/Email</code>→<code>libezxdmemailplugin.so</code>，<code>…/Conf/Conn/Profiles</code>→<code>libezxdmnapipluginlib.so</code>。另有 <code>/usr/SYSqtapp/dm/agents/</code> 下 omacp/sim/simautoconfig/syncmldm 四个 agent。</span>
+</div>
+</div>
+
+<h2>3. 运行时数据流</h2>
+<div class="flow">
+  <div class="card"><h4>① 出厂模板（只读）</h4><p><code>/usr/setup</code> ← cramfs <code>roflash3</code><br>root.mdf / root.bmdf / fstab / *.wbxml / acl.txt</p></div>
+  <div class="arrow">→</div>
+  <div class="card"><h4>② DM 引擎建树</h4><p><code>$dm_setting_root</code>（可写副本）<br>按 fstab 装载分片 → 按 mdf 校验类型/权限 → 套用 acl</p></div>
+  <div class="arrow">→</div>
+  <div class="card"><h4>③ 会话/落盘</h4><p><code>libdmssession.so</code> 与服务器跑 SyncML（<code>application/vnd.syncml.dm+wbxml</code>）<br>结果写回 <code>devdetail_gen.wbxml</code> / <code>acl.dat</code></p></div>
+  <div class="arrow">→</div>
+  <div class="card"><h4>④ 落到功能</h4><p>节点被 <code>sysplugins.ini</code> 绑到插件：APN/WLAN/邮件/浏览器书签/短信中心/固件 FOTA</p></div>
+</div>
+<div class="note">
+<b>关于“可写副本”的诚实标注：</b>CG43 内只找到模板本身与 <code>dm_setting_root</code> 的定义，<b>没有找到把 /usr/setup 复制到 appwrite 的脚本</b>，也没有 <code>devdetail_gen.wbxml</code> / <code>acl.dat</code> 的实体文件——这两者都是首次运行/升级时生成。复制动作很可能在未解包的 userfs 分区（CG41/CG42）里，属本报告未闭合项。
+</div>
+
+<h2>4. WBXML 容器格式（实测还原）</h2>
+<p>文件头是标准 WBXML：<code>01</code> 版本 · <code>01</code> public id · <code>6A</code> 字符集=UTF-8 · <code>00</code> 字符串表长度=0（即全部内联，无压缩表）。正文用一组自定义 token，逐个字节比对 root.wbxml 与 devdetail.wbxml 后可确定：</p>
+<table>
+<tr><th style="width:110px">Token</th><th style="width:210px">含义</th><th>说明</th></tr>
+<tr><td><code>0x5D</code></td><td>节点开始</td><td>后跟 0x5C + 名称字符串</td></tr>
+<tr><td><code>0x5C</code></td><td>节点类别</td><td>固定出现，表示 DMT 节点</td></tr>
+<tr><td><code>0x57</code></td><td>type</td><td>值：<code>0x05</code>=node，<code>0x03</code>=chr，<code>0x01</code>=bool，<code>0x04/0x02</code>=int，<code>0x00</code>=bin</td></tr>
+<tr><td><code>0x5A</code></td><td>ACL 权限位图</td><td>2 字节，如 <code>0x001F</code>=Get+Replace+Add+Delete+Exec；<code>0x0018</code>=Get+Replace</td></tr>
+<tr><td><code>0x56</code></td><td>format / mime</td><td>多为 <code>text/plain</code></td></tr>
+<tr><td><code>0x48</code></td><td>data（节点值）</td><td>叶子节点的实际取值</td></tr>
+<tr><td><code>0xC3</code></td><td>字符串</td><td>紧随 1 字节长度 + UTF-8 原文</td></tr>
+<tr><td><code>0x01</code></td><td>字段结束</td><td>每个字段（名称/type/acl/format/data）各自以 0x01 收尾</td></tr>
+</table>
+<pre><span class="c">// root.wbxml 开头原样（每 3 字节一个语义单元）</span>
+01 01 6A 00            <span class="c">// WBXML 头：ver=1, pubid=1, UTF-8, strtbl=0</span>
+5E                     <span class="c">// 文件起点</span>
+5D 5C C3 01 2E         <span class="c">// 节点 + 名称 "."</span>
+01 57 C3 01 05         <span class="c">// type = node</span>
+01 5A C3 02 00 1F      <span class="c">// ACL  = 0x001F（全权限）</span>
+01 56 C3 0A "text/plain"
+01                     <span class="c">// 本节点结束</span>
+</pre>
+
+<h2>5. 设备管理树规模与关键分支</h2>
+<table>
+<tr><th style="width:230px">分支</th><th style="width:90px">节点数</th><th>内容</th></tr>
+<tr><td><code>./DevDetail</code></td><td>392</td><td>厂商私有的全部扩展面（本机配置 + 升级 + 个人信息）</td></tr>
+<tr><td><code>./SyncML</code></td><td>35</td><td><code>Con</code>=20（连接参数：Addr/AddrType/E164/IPV4/APN…）、<code>DMAcc</code>=14（DM 服务器账户：ServerId/ServerPW/ClientPW/ServerNonce/ConRef）</td></tr>
+<tr><td><code>./DevInfo</code></td><td>7</td><td><code>DevId</code> / <code>DmV</code>=1.1.2 / <code>Man</code>=Motorola / <code>Mod</code> / <code>Lang</code></td></tr>
+<tr><td><code>./DevDetail/Ext/AP</code></td><td>26</td><td>应用处理器侧：<code>FlexV</code>、<code>RootFileSystemV</code>、<code>FlexUpdate</code>(12)、<code>RootFileSystemUpdate</code>(12)</td></tr>
+<tr><td><code>./DevDetail/Ext/BP</code></td><td>26</td><td>基带侧：<code>FirmwareV</code>、<code>FlexV</code>、<code>FirmwareUpdate</code>(12)、<code>FlexUpdate</code>(12)</td></tr>
+<tr><td><code>./DevDetail/Ext/Conf</code></td><td>318</td><td>运营商可下发的配置：<b>WLAN 78</b>、<b>IntProfs 50</b>、DataSync 45、Msg 45、DynamicURL 37、IM 19、Conn 16、PMF 12（插件/agent 开关）、Opera 11</td></tr>
+<tr><td><code>./DevDetail/Ext/Personal</code></td><td>4</td><td>CarId / CarName / IMSI / PhNum</td></tr>
+<tr><td><code>./DevDetail/Ext/…/Hardware</code></td><td>2</td><td>DispColor=65536、DispSize=240X320（屏幕规格）</td></tr>
+</table>
+<p>数据类型分布（435 个 URI）：node 139、chr 203、bool 35、int 52、bin 6。</p>
+
+<h3>四条远程刷写链路（每条 12 个节点，结构完全相同）</h3>
+<pre>/DevDetail/Ext/{AP,BP}/FlexUpdate          ├ PkgName / PkgVersion / State
+/DevDetail/Ext/AP/RootFileSystemUpdate      ├ Download        (Exec)    → Download/PkgURL
+/DevDetail/Ext/BP/FirmwareUpdate            ├ DownloadAndUpdate(Exec)   → …/PkgURL
+                                            ├ Update          (Exec)    → Update/PkgData (bin)
+                                            └ Ext / Ext/*     (Get+Replace+Exec+Add+Delete)
+</pre>
+<p>含义：服务器只要写入 <code>PkgURL</code> 再对 <code>DownloadAndUpdate</code> 发一次 Exec，就能让手机<b>自行下载并刷写</b> flex 包 / 根文件系统 / 基带固件；<code>Update/PkgData</code> 还允许把二进制镜像直接塞进节点再触发 Update。</p>
+
+<h3>安全面清单</h3>
+<table>
+<tr><th style="width:200px">类别</th><th>具体节点</th></tr>
+<tr><td><span class="tag r">可执行</span>21 个 Exec 节点</td><td>4 条升级链的 Download / DownloadAndUpdate / Update / Ext / Ext/*；根节点 <code>.</code>；<code>DataSync/SyncML/…/ClientSyncUpdate|ServerSyncUpdate</code></td></tr>
+<tr><td><span class="tag r">隐私</span>可被读取</td><td><code>Ext/Personal/IMSI</code>、<code>PhNum</code>、<code>CarId</code>、<code>CarName</code>（access 含 Get）；<code>DevDetail/OEM|FwV|SwV|HwV</code>、<code>DevInfo/DevId</code>（=设备指纹，供服务器认机）</td></tr>
+<tr><td><span class="tag r">凭据</span></td><td><code>Ext/Conf/WLAN/PASSWORD</code>、<code>Ext/Conf/WLAN/Profiles/*</code>（Get+Replace+Delete+Exec）；<code>SyncML/DMAcc/ServerPW|ClientPW</code></td></tr>
+<tr><td><span class="tag g">ACL</span></td><td><code>acl.txt</code> 在根节点对通配主体 <code>*</code> 放行全部 5 种操作 → 本定制版没有做 principal 分级；引擎侧 <code>DmtAcl::IsPermitted()</code> 因此恒真</td></tr>
+</table>
+
+<h2>6. 结论与可动手点</h2>
+<ul>
+  <li><b>性质判定：</b><code>/usr/setup</code> 是 OMA DM 客户端的“出厂设备树描述目录”，等价于“这台手机允许运营商远程管理什么、怎么管”的说明书 + 初始值。它不是用户配置、不是 UI 资源、也不是日志。</li>
+  <li><b>与“定制/锁网”的关系：</b>DM 树里 preload 了 CMCC 的 APN、书签、铃声/壁纸入口、SyncML 配置档与 FOTA 通道；本包为 Nolock 版，<b>ACL 全通配</b>——即没有靠 DM 层做权限收敛，限制只可能来自服务器侧或应用层。</li>
+  <li><b>若要限制远程管理（研究用途）：</b>把 <code>Ext/AP|BP/*Update</code> 的 Exec 权限摘掉、或清空 <code>PMF/Agents</code> 里 agent 的 <code>enable</code>，是比删文件更精准的做法；直接删 <code>/usr/setup</code> 内容会让引擎报 <code>dm_setting_root is not set</code> / 装载失败，可能导致 DM UI 崩溃。</li>
+  <li><b>若要扩展管理面：</b><code>root.mdf</code> 是唯一权威定义，加节点需同时更新 mdf + bmdf（预编译）+ 对应分片 wbxml 的实例，否则 fstab 装载会因父子顺序/重叠校验失败。</li>
+</ul>
+
+<div class="foot">
+逆向产物：<code>dm_setup_analyze.py</code>（WBXML/bmdf 解码）、<code>dm_setup_wbxml_dump.py</code>（逐 token 展开）、<code>dm_setup_mdf_stats.py</code>（树统计）、<code>dm_setup_analyze.txt</code>（root.wbxml 8 节点 + devdetail.wbxml 186 节点全量解码）。
+未闭合项：① <code>/usr/setup → $dm_setting_root</code> 的复制脚本未在 CG43 中找到；② <code>root.bmdf</code> 记录表的逐字段布局为推断（type/access 打包已验证，偏移字段未完全对齐）。
+</div>
+
+</body>
+</html>

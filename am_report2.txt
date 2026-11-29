@@ -1,0 +1,106 @@
+### am 中含 Sys/Registry/Mime/ezxlocal 的字符串
+  *.desktop
+  /ezxlocal/.preload/JavaDB
+  /ezxlocal/.system
+  /ezxlocal/.system/java
+  /ezxlocal/.system/java/DownloadApps
+  /ezxlocal/.system/java/JAMInfo
+  /ezxlocal/.system/java/LandmarkStore
+  /ezxlocal/.system/java/SystemApps
+  /ezxlocal/download/mystuff/S3LogLevel.cfg
+  /mmc/mmca1
+  /mmc/mmca1/
+  /tmp/ezx_system.cfg
+  /usr/data_resource/preloadapps/javaapps/JavaDB
+  /vobs/ezx_apps/code/am/mainscreen/engine/AM_SystemStateServer.cpp
+  1onSystemTimeChanged(const QCString&,const QByteArray&)
+  1slotAMClientEvent(AM_SystemState::CLIENT_EVENT)
+  1slotClientEvent( AM_SystemState::CLIENT_EVENT )
+  1slotClientEvent(AM_SystemState::CLIENT_EVENT)
+  1slotServerEvent(AM_SystemState::SERVER_EVENT)
+  1slotSysNotice(const QCString&,const QByteArray&)
+  1slotSystemReboot()
+  2sigClientEvent( AM_SystemState::CLIENT_EVENT )
+  2sigClientEvent(AM_SystemState::CLIENT_EVENT)
+  2signalSystemReboot()
+  AM_IntraRegistryManager
+  AM_RegistryManager
+  AM_SystemStateServer
+  AM_SystemStateServer::AM_SystemStateServer()
+  EZX/System
+  System
+  System Busy.
+  System memory status
+  _Z22J2ME_JAID_CleanMidpSysv
+  _ZN10QWallpaper15setSysWallpaperEPK7QPixmapNS_8PositionE
+  _ZN11AM_MimeType13getAppByExtExERK7QString
+  _ZN11AM_MimeType6updateEv
+  _ZN11AM_MimeType8instanceEv
+  _ZN13UTIL_MimeType26queryMpSupportedExtensionsER11QStringListNS_11MIME_TYPE_TE
+  _ZN15AM_SystemConfig6ezxGidEv
+  _ZN15AM_SystemConfig6ezxUidEv
+  _ZN15AM_SystemConfigC1Ev
+  _ZN15AM_SystemConfigD1Ev
+  _ZN15OperaMimeEntity13GetBodyLengthEv
+  _ZN15OperaMimeEntity14ReadBodyStreamEPvi
+  _ZN15OperaMimeEntity14SetContentTypeEPKcS1_
+  _ZN15OperaMimeEntity16RewindBodyStreamEv
+  _ZN15OperaMimeEntity6DecodeEi
+  _ZN15OperaMimeEntity7SetBodyEPvib
+  _ZN15OperaMimeEntityC1Ev
+  _ZN15OperaMimeEntityD1Ev
+  _ZN18AM_RegistryManager12initRegistryEv
+  _ZN18AM_RegistryManager16staticMetaObjectEv
+  _ZN18AM_RegistryManager17getConfigFileNameENS_11RegFileTypeE
+  _ZN18AM_RegistryManager17initRegistryFilesEv
+  _ZN18AM_RegistryManager18slotAddAppToFolderERK7QStringS2_i
+  _ZN18AM_RegistryManager18slotAppUnInstalledERK7QStringS2_
+  _ZN18AM_RegistryManagerC2EP7QObjectPKc
+  _ZN18AM_RegistryManagerD2Ev
+  _ZN18J2ME_JAID_Registry13parseRegistryEv
+  _ZN18J2ME_JAID_Registry14setProtectModeEb
+  _ZN18J2ME_JAID_Registry14updateRegistryEv
+  _ZN18J2ME_JAID_Registry20setConnectionProfileER7QString
+  _ZN18J2ME_JAID_RegistryC1Ei
+  _ZN18J2ME_JAID_RegistryD1Ev
+  _ZN19AM_AppDataInterfaceC1EP18AM_RegistryManagerP7QObjectPKc
+  _ZN20AM_SystemStateClient15postClientEventEN14AM_SystemState12CLIENT_EVENTE
+  _ZN20AM_SystemStateClient8instanceEv
+  _ZN21AM_JavaPackageManager7preloadERK7QStringS2_N9AM_Global6DeviceES2_i
+  _ZN9ZLanguage21getSystemLanguageCodeEv
+  _ZNK13QIconViewItem10acceptDropEPK11QMimeSource
+  _ZNK18AM_RegistryManager12getAppObjectERK7QString
+  _ZNK18AM_RegistryManager13getAllAppListER5QListI12AM_AppObjectE
+  _ZNK18AM_RegistryManager13getAppObjByIdERK5QUuid
+  _ZNK18AM_RegistryManager13getRootFolderEv
+  _ZNK18AM_RegistryManager9classNameEv
+  ezx_hardkey.cfg
+  fuser -m /mmc/mmca1 > 
+  onSystemTimeChanged(const QCString&,const QByteArray&)
+  sigClientEvent(AM_SystemState::CLIENT_EVENT)
+  signalSystemReboot()
+  slotAMClientEvent(AM_SystemState::CLIENT_EVENT)
+  slotClientEvent(AM_SystemState::CLIENT_EVENT)
+  slotServerEvent(AM_SystemState::SERVER_EVENT)
+  slotSysNotice(const QCString&,const QByteArray&)
+  slotSystemReboot()
+
+### SysRegistry 共 71 段
+Type 分布: {'1': 7, '2': 60, '4': 3, '3': 1}
+Attribute 分布: {'7': 5, '6': 6, '1': 48, '8': 1, '2': 11}
+Name 清单(71): All | Office | Multimedia | Extra | Games | User1 | User2 | Contacts | Messages | RecentCall | EMail | Calendar | FileMgr | STK | Tasks | Notes | Calculator | AlarmClock | WorldClock | Browser | Profile | Themes | Connections | Setup | Security Settings | MediaPlayer | MediaPlayer | MediaEditor | Camera | Camcord | Recorder | Modem | Sync | Bluetooth | IM | Engineering | TTS | FixedDial | ServiceDial | DownloadManager | am | dmfota | dmfota_flex | VCM | UAC | Y Portal | Camcord | DownloadManager | NewsExta | native_screensaver | WSPServer | DM | DRM | Data Connections | Call Settings | Network Settings | KVM | Radio | China Mobile In | Customer Services | Picsel | Dictionary | Dictionary | Help | BCReader | MFlashPlayer | Barcode Reader | Mobile Flash | TWN Barcode Reader | Search | S3
+Directory 清单(62): addressbook | messaging | Exec = | email | calendar | mystuff | stk | tasks | notepad | calculator | alarmclock | worldclock | opera | systemsetup | systemsetup | systemsetup | systemsetup | systemsetup | mediaplayer | mediaplayer | mediaeditor | camera | camera | voicenote | modem | motosync | bluetooth | wvimps | ap_tcmd | vui | fixeddial | servicedial | downloadmanager | am | dmfota | dmfota | vcm | uac | Url = http://www.motorola.com | dynamicidle | am | wsp | dm | drm | inetsetup | phone | phone | /usr/SYSjava | fmradio | gotone | service | /usr/language/preloadapps/qtapps/ifv | /usr/data_resource/preloadapps/qtapps/talkingdict | /usr/data_resource/preloadapps/qtapps/longmantd | Help | vui | Exec = | /usr/data_resource/preloadapps/qtapps/barc | /usr/data_resource/preloadapps/qtapps/cimplayer | /usr/data_resource/preloadapps/qtapps/barc_tw | /usr/data_resource/preloadapps/qtapps/gpointer | /usr/SYSqtapp/dynamicidle/di/pluginlib/newsreader
+Exec 清单(61): addrbk | messaging | Args = | email | calendar | mystuff | stk | tasks | notepad | calculator | alarmclock | worldclock | brwdaemon | setupprofile | themesetup | connectionsetup | systemsetup | ezxsecuritysetup | mediaplayer | mediaplayer | mediaeditor | camera | camera | voicenote | modem | motosync | bluetooth | wvimps | efem | vr | fixeddial | servicedial | downloadmanager | am | controller | controller_flex | vcm | uac | disetting | native_screensaver | wsp | dm | drm | netsetup | callsetup | networksetup | kvm | fmradio | gotone | service | ifv-app | talkingdict | talkingdict | IconDirect | bcr | Args = | barc | CimPlayer | barc_tw | gpointer | newsreader
+
+### SysMime 共 39 个 MIME 段
+  application/x-m3u | video/cim | text/plain | text/html | text/vnd.wap.wml | image/jpeg | image/png | image/gif | image/bmp | image/x-xpixmap | image/vnd.wap.wbmp | image/x-xpixmap | image/pic | audio/amr | audio/midi | audio/x-wav | audio/mpeg | audio/aac | audio/ctg | audio/awb | audio/x-realaudio | audio/wma | audio/mp4a | audio/mp4 | audio/3gpp | audio/m4a | audio/mp3 | video/vnd.rn-realvideo | audio/x-pn-realaudio | audio/x-mid | application/vnd.rn-realmedia | video/mp4v-es | video/mp4 | video/x-msvideo | video/3gp | application/msword | application/pdf | application/vnd.ms-excel | application/vnd.ms-powerpoint
+
+### SysMenuTree 段头
+  2a58c0d6-05c6-45aa-8938-63059d41a4e9
+  cb839c8f-72c3-42ac-bf17-b01080cb5705
+  e8c83dac-db4e-4fb5-98a6-61de1998b277
+  b18dbbd2-503a-4442-9308-5575ee38c210
+  51f2cb88-3040-4f00-b66c-c4bb974e4d18
+  67dc1191-2928-4938-abce-1a73cb5ce490
+  48973844-3955-4323-b5a0-f69435a1dba0
+  3bb7f1b5-12bb-4b79-985b-96436e094256

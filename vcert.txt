@@ -1,0 +1,137 @@
+  0x41ACC5F8: mov      ip, sp
+  0x41ACC5FC: push     {r3, r4, r5, r6, r7, r8, sb, sl, fp, ip, lr, pc}
+  0x41ACC600: stcl     p1, c15, [sp, #-8]!
+  0x41ACC604: stcl     p1, c14, [sp, #-8]!
+  0x41ACC608: stcl     p1, c13, [sp, #-8]!
+  0x41ACC60C: stcl     p1, c12, [sp, #-8]!
+  0x41ACC610: stcl     p1, c11, [sp, #-8]!
+  0x41ACC614: stcl     p1, c10, [sp, #-8]!
+  0x41ACC618: sub      fp, ip, #4
+  0x41ACC61C: sub      sp, sp, #0x58
+  0x41ACC620: ldr      sl, [pc, #0x1e4]   ; =0x00003D68
+  0x41ACC624: add      sl, pc, sl   ; BASE=0x41AD0394
+  0x41ACC628: str      r0, [fp, #-0x60]
+  0x41ACC62C: ldr      r3, [pc, #0x1dc]   ; =0x000005D0
+  0x41ACC630: ldr      r3, [sl, r3]   ;ERR
+  0x41ACC634: str      r3, [fp, #-0x7c]
+  0x41ACC638: ldr      r3, [pc, #0x1d4]   ; =0x00000574
+  0x41ACC63C: ldr      r3, [sl, r3]   ;ERR
+  0x41ACC640: str      r3, [fp, #-0x78]
+  0x41ACC644: sub      r2, fp, #0x74
+  0x41ACC648: sub      r3, fp, #0x5c
+  0x41ACC64C: str      r3, [r2]
+  0x41ACC650: ldr      r3, [pc, #0x1c0]   ; =0xFFFFC32C
+  0x41ACC654: add      r3, sl, r3
+  0x41ACC658: str      r3, [r2, #4]
+  0x41ACC65C: str      sp, [r2, #8]
+  0x41ACC660: str      r7, [r2, #0xc]
+  0x41ACC664: sub      r3, fp, #0x94
+  0x41ACC668: mov      r0, r3
+  0x41ACC66C: bl       #0x41abe514   -> (plt)_Unwind_SjLj_Register
+  0x41ACC670: ldr      r0, [fp, #-0x60]
+  0x41ACC674: bl       #0x41abea9c   -> (plt)_ZNKSt8auto_ptrI20CM_SEC_DomainManagerE3getEv
+  0x41ACC678: mov      r3, r0
+  0x41ACC67C: cmp      r3, #0
+  0x41ACC680: bne      #0x41acc740
+  0x41ACC684: mvn      r3, #0
+  0x41ACC688: str      r3, [fp, #-0x90]
+  0x41ACC68C: mov      r0, #0x14
+  0x41ACC690: bl       #0x41abee20   -> (plt)_Znwj
+  0x41ACC694: str      r0, [fp, #-0x9c]
+  0x41ACC698: mov      r3, #1
+  0x41ACC69C: strb     r3, [fp, #-0xa4]
+  0x41ACC6A0: mov      r3, #1
+  0x41ACC6A4: str      r3, [fp, #-0x90]
+  0x41ACC6A8: ldr      r0, [fp, #-0x9c]
+  0x41ACC6AC: bl       #0x41abebc8   -> (plt)_ZN20CM_SEC_DomainManagerC1Ev
+  0x41ACC6B0: ldr      r0, [fp, #-0x60]
+  0x41ACC6B4: ldr      r1, [fp, #-0x9c]
+  0x41ACC6B8: bl       #0x41abe6e8   -> (plt)_ZNSt8auto_ptrI20CM_SEC_DomainManagerE5resetEPS0_
+  0x41ACC6BC: b        #0x41acc70c   -> 0x41ACC70C
+  0x41ACC6C0: add      fp, fp, #0x5c
+  0x41ACC6C4: ldr      sl, [pc, #0x150]   ; =0x00003CC4
+  0x41ACC6C8: add      sl, pc, sl   ; BASE=0x41AD0394
+  0x41ACC6CC: ldr      r2, [fp, #-0x8c]
+  0x41ACC6D0: str      r2, [fp, #-0xac]
+  0x41ACC6D4: ldr      r3, [fp, #-0xac]
+  0x41ACC6D8: str      r3, [fp, #-0xa8]
+  0x41ACC6DC: ldrb     r2, [fp, #-0xa4]
+  0x41ACC6E0: and      r3, r2, #0xff
+  0x41ACC6E4: cmp      r3, #0
+  0x41ACC6E8: beq      #0x41acc6f4
+  0x41ACC6EC: ldr      r0, [fp, #-0x9c]
+  0x41ACC6F0: bl       #0x41abe550   -> (plt)_ZdlPv
+  0x41ACC6F4: ldr      r3, [fp, #-0xa8]
+  0x41ACC6F8: str      r3, [fp, #-0xac]
+  0x41ACC6FC: mvn      r3, #0
+  0x41ACC700: str      r3, [fp, #-0x90]
+  0x41ACC704: ldr      r0, [fp, #-0xac]
+  0x41ACC708: bl       #0x41abe5d4   -> (plt)_Unwind_SjLj_Resume
+  0x41ACC70C: ldr      r0, [fp, #-0x60]
+  0x41ACC710: bl       #0x41abe61c   -> (plt)_ZNKSt8auto_ptrI20CM_SEC_DomainManagerEptEv
+  0x41ACC714: mov      r3, r0
+  0x41ACC718: mvn      r2, #0
+  0x41ACC71C: str      r2, [fp, #-0x90]
+  0x41ACC720: mov      r0, r3
+  0x41ACC724: bl       #0x41abe568   -> (plt)_ZN20CM_SEC_DomainManager8initiateEv
+  0x41ACC728: mov      r3, r0
+  0x41ACC72C: cmp      r3, #0
+  0x41ACC730: beq      #0x41acc740
+  0x41ACC734: mov      r2, #0xa
+  0x41ACC738: str      r2, [fp, #-0x98]
+  0x41ACC73C: b        #0x41acc7e0   -> 0x41ACC7E0
+  0x41ACC740: ldr      r0, [fp, #-0x60]
+  0x41ACC744: bl       #0x41abea9c   -> (plt)_ZNKSt8auto_ptrI20CM_SEC_DomainManagerE3getEv
+  0x41ACC748: ldr      r3, [fp, #-0x60]
+  0x41ACC74C: add      r3, r3, #8
+  0x41ACC750: mov      r0, r3
+  0x41ACC754: bl       #0x41abe274   -> (plt)_ZNKSt8auto_ptrI15CM_SEC_CertPathE3getEv
+  0x41ACC758: mov      r3, r0
+  0x41ACC75C: cmp      r3, #0
+  0x41ACC760: beq      #0x41acc7d0
+  0x41ACC764: ldr      r3, [fp, #-0x60]
+  0x41ACC768: add      r3, r3, #8
+  0x41ACC76C: mov      r0, r3
+  0x41ACC770: bl       #0x41abeba4   -> (plt)_ZNKSt8auto_ptrI15CM_SEC_CertPathEptEv
+  0x41ACC774: str      r0, [fp, #-0xb0]
+  0x41ACC778: ldr      r0, [fp, #-0x60]
+  0x41ACC77C: bl       #0x41abe61c   -> (plt)_ZNKSt8auto_ptrI20CM_SEC_DomainManagerEptEv
+  0x41ACC780: mov      r2, r0
+  0x41ACC784: ldr      r3, [fp, #-0x60]
+  0x41ACC788: add      lr, r3, #4
+  0x41ACC78C: ldr      r3, [fp, #-0x60]
+  0x41ACC790: add      ip, r3, #0xc
+  0x41ACC794: mvn      r3, #0
+  0x41ACC798: str      r3, [fp, #-0x90]
+  0x41ACC79C: ldr      r0, [fp, #-0xb0]
+  0x41ACC7A0: ldr      r1, [r2]
+  0x41ACC7A4: mov      r2, lr
+  0x41ACC7A8: mov      r3, ip
+  0x41ACC7AC: bl       #0x41abe3ac   -> (plt)_ZN15CM_SEC_CertPath14getTrustedCertEP13CM_SEC_DomainRSt8auto_ptrIS0_ERS2_I18CM_SEC_CertificateE
+  0x41ACC7B0: mov      r3, r0
+  0x41ACC7B4: cmp      r3, #0
+  0x41ACC7B8: bne      #0x41acc7d0
+  0x41ACC7BC: ldr      r0, [fp, #-0x60]
+  0x41ACC7C0: bl       #0x41abee80   -> (plt)_ZNSt8auto_ptrI20CM_SEC_DomainManagerE7releaseEv
+  0x41ACC7C4: mov      r3, #0
+  0x41ACC7C8: str      r3, [fp, #-0x98]
+  0x41ACC7CC: b        #0x41acc7e0   -> 0x41ACC7E0
+  0x41ACC7D0: ldr      r0, [fp, #-0x60]
+  0x41ACC7D4: bl       #0x41abee80   -> (plt)_ZNSt8auto_ptrI20CM_SEC_DomainManagerE7releaseEv
+  0x41ACC7D8: mov      r2, #9
+  0x41ACC7DC: str      r2, [fp, #-0x98]
+  0x41ACC7E0: sub      r3, fp, #0x94
+  0x41ACC7E4: mov      r0, r3
+  0x41ACC7E8: bl       #0x41abe1e4   -> (plt)_Unwind_SjLj_Unregister
+  0x41ACC7EC: ldr      r0, [fp, #-0x98]
+  0x41ACC7F0: ldcl     p1, c15, [fp, #-0x34]
+  0x41ACC7F4: ldcl     p1, c14, [fp, #-0x3c]
+  0x41ACC7F8: ldcl     p1, c13, [fp, #-0x44]
+  0x41ACC7FC: ldcl     p1, c12, [fp, #-0x4c]
+  0x41ACC800: ldcl     p1, c11, [fp, #-0x54]
+  0x41ACC804: ldcl     p1, c10, [fp, #-0x5c]
+  0x41ACC808: ldmdb    fp, {r3, r4, r5, r6, r7, r8, sb, sl, fp, sp, pc}
+  0x41ACC80C: andeq    r3, r0, r8, ror #26
+  0x41ACC810: ldrdeq   r0, r1, [r0], -r0
+  0x41ACC814: andeq    r0, r0, r4, ror r5
+  0x41ACC81C: andeq    r3, r0, r4, asr #25

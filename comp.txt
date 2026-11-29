@@ -1,0 +1,4 @@
+E6CertChainForge.py:2167: SyntaxWarning: "\E" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\E"? A raw string is also an option.
+  E6CertChainForge.exe --gen-chain --domain 162 --out D:\E6Chain
+E6CertChainForge.py:2206: SyntaxWarning: "\." is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\."? A raw string is also an option.
+  · 命令行造链 --gen-chain，参数与界面设置自动记忆到 ~\.e6certchain.json

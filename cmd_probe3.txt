@@ -1,0 +1,15 @@
+#!/bin/sh
+# 第三批：证书目录、devdomain、安全策略、桌面项实际位置
+ls -la /usr/securesetup/.policy
+echo "=== devdomain ==="
+cat /usr/securesetup/.policy/_devdomain.txt
+echo "=== cert dir ==="
+ls -la /usr/securesetup/cert
+echo "=== sc.policy ==="
+cat /usr/securesetup/sc.policy
+echo "=== version ==="
+cat /usr/securesetup/ezx_setup_version.txt
+cat /usr/securesetup/ezx_timestamp.cfg
+echo "=== mystuff ==="
+ls -la /usr/data_resource/mystuff
+ls -la /ezxlocal/download/mystuff

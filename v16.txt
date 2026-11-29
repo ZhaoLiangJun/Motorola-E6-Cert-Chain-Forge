@@ -1,0 +1,20 @@
+[OK] 报告含老工具判据
+[OK] msn.desktop 校验通过（Verified OK）
+[OK] 严格验签同样通过
+[OK] 解出的块含 DigestInfo 头
+[OK] 与内置官方 leaf 指纹一致
+[OK] 官方 mpkg 包内签名通过
+[OK] 官方包链验证通过
+[OK] 从包内定位到 Exec 文件
+[OK] 重签包签名自洽
+[OK] 报告识别出证书已替换
+[OK] 官方证书验不了新包（私钥已换）
+[OK] 新包链由新域根签发
+[OK] 同一新包用官方域根验链失败（预期）
+[OK] 重签后 Exec 未改动（SHA1 与原包一致）
+[OK] TCombobox 设了前景色
+[OK] readonly 选中文字色已设
+[OK] 层数下拉默认 3
+[OK] 模板证书默认项非空
+[OK] EKU 下拉默认项非空
+总计 19，失败 0

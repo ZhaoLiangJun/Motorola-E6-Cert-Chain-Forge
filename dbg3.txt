@@ -1,0 +1,24 @@
+count 22
+dups []
+b'5' 0 MCleaner
+b'0' 2405 MCleaner/b.png
+b'0' 2171 MCleaner/blacklist.png
+b'0' 975 MCleaner/call.png
+b'0' 1051 MCleaner/in.png
+b'0' 4952 MCleaner/libmstub1.so
+b'0' 4960 MCleaner/libmstub2.so
+b'0' 2128 MCleaner/log.png
+b'0' 223712 MCleaner/MCleaner
+b'0' 1944 MCleaner/MCleaner.desktop
+b'0' 18474 MCleaner/mcleaner.o
+b'0' 26021 MCleaner/moto.jpg
+b'0' 15019 MCleaner/msafe.jpg
+b'0' 7833 MCleaner/MScreen_cn.qm
+b'0' 1015 MCleaner/out.png
+b'0' 1465 MCleaner/s.png
+b'0' 2422 MCleaner/schedule.png
+b'0' 2158 MCleaner/setup.png
+b'0' 1014 MCleaner/sms.png
+b'0' 1204 MCleaner/uc.png
+b'0' 886 MCleaner/us.png
+b'0' 2214 MCleaner/whitelist.png

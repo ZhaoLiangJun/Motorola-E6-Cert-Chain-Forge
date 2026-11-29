@@ -1,0 +1,4 @@
+# 只读：二进制 strings 摘要 + 注册表 Name 清单
+/mnt/mmc/mmca1/.system/arm-linux-gcc/bin/strings /usr/SYSqtapp/am/statmemprog | head -50
+/mnt/mmc/mmca1/.system/arm-linux-gcc/bin/strings /usr/SYSqtapp/am/idlefetchdb | head -50
+grep -E "^Name|^Exec|^Type|^Directory" /usr/SYSqtapp/am/SysRegistry | head -120

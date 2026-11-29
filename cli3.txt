@@ -1,0 +1,20 @@
+C:\Users\ZhaoLiangJun\DoubaoWork\chats\2026-11-17\new-chat\E6CertChainForge.py:2167: SyntaxWarning: "\E" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\E"? A raw string is also an option.
+  E6CertChainForge.exe --gen-chain --domain 162 --out D:\E6Chain
+C:\Users\ZhaoLiangJun\DoubaoWork\chats\2026-11-17\new-chat\E6CertChainForge.py:2206: SyntaxWarning: "\." is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\."? A raw string is also an option.
+  · 命令行造链 --gen-chain，参数与界面设置自动记忆到 ~\.e6certchain.json
+domain      : DOMAIN.162-1
+bits        : 2048
+serial      : 6A4 / 6A5 / 6A6
+validity    : extend -> 2049
+root der    : C:\Users\ZHAOLI~1\AppData\Local\Temp\e6cli3\certs\DOMAIN_162-1.der (943 B)
+leaf der    : C:\Users\ZHAOLI~1\AppData\Local\Temp\e6cli3\certs\Signing_Key_162-1-1.der (1029 B)
+root key    : C:\Users\ZHAOLI~1\AppData\Local\Temp\e6cli3\keys\DOMAIN_162-1.key.pem
+leaf key    : C:\Users\ZHAOLI~1\AppData\Local\Temp\e6cli3\keys\Signing_Key_162-1-1.key.pem
+policy entry: C:\Users\ZHAOLI~1\AppData\Local\Temp\e6cli3\policy\policy_entry_162-1.txt
+policy file : C:\Users\ZHAOLI~1\AppData\Local\Temp\e6cli3\policy\_certmgt_domain.txt
+desktop cert: 1372 chars（EzXApp-Exec-RSA-SHA1 在「注入签名」时才生成）
+check       : 链验签通过：域根公钥 → leaf 签名
+check       : 链验签通过：HAB CA 公钥 → 域根签名
+check       : 域根非自签（iss≠sub），符合 verifyPath 期望
+check       : DER 长度：域根 943 B（官方 943 B）／leaf 1029 B（官方 1029 B）
+report      : C:\Users\ZHAOLI~1\AppData\Local\Temp\e6cli3\gen_chain_report.txt

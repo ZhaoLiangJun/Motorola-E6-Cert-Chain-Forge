@@ -1,0 +1,78 @@
+### msn.desktop（原厂样本）
+对象      : msn.desktop
+Exec 文件 : F:\motorola\E6\rsa-src\msn（702421 B）
+包内证书  : CN=Manufacturer Signing Key 162-1-1,OU=Mobile Devices,O=Motorola Inc,L=Libertyville,ST=Illinois,C=US
+签发者    : CN=Manufacturer Domain EzX Native 162-1,OU=Mobile Devices,O=Motorola Inc,L=Libertyville,ST=Illinois,C=US
+序列号    : 0x06A6    有效期 2005-12-14 → 2020-12-14
+证书 SHA1 : E86C3B52F9E662E8E4B59888D6AC5BBD5B872FF1
+
+— rsa-src 复刻：公钥解密签名块 —
+Base64    : 256 B（RSA 2048 位）
+Padding   : 0001FFFFFFFFFFFF…2C63321D195C97086021018CF9C284BA（00 01 FF…00 结构正确）
+DigestInfo: SHA1 (1.3.14.3.2.26) @ 偏移 221
+签名内 SHA1: F844792C2C63321D195C97086021018CF9C284BA
+文件  SHA1: F844792C2C63321D195C97086021018CF9C284BA
+老工具判据（末尾 20 字节 == 文件 SHA1）: Verified OK
+严格 PKCS#1 v1.5 验签: OK
+
+— 对比另一张证书 —
+对方 SHA1 : E86C3B52F9E662E8E4B59888D6AC5BBD5B872FF1（CN=Manufacturer Signing Key 162-1-1,OU=Mobile Devices,O=Motorola Inc,L=Libertyville,ST=Illinois,C=US）
+是否同一张: 是
+用对方证书验本包签名: OK（私钥仍是同一把）
+
+### 官方 mpkg
+mpkg      : F:\motorola\E6\MOTO E6 证书\mpkg\Signed_Mscreen_E6_1.2.mpkg.tar.gz（21 个成员）
+对象      : MCleaner/MCleaner.desktop
+Exec 文件 : MCleaner/MCleaner（223712 B）
+包内证书  : CN=Manufacturer Signing Key 162-1-1,OU=Mobile Devices,O=Motorola Inc,L=Libertyville,ST=Illinois,C=US
+签发者    : CN=Manufacturer Domain EzX Native 162-1,OU=Mobile Devices,O=Motorola Inc,L=Libertyville,ST=Illinois,C=US
+序列号    : 0x06A6    有效期 2005-12-14 → 2020-12-14
+证书 SHA1 : E86C3B52F9E662E8E4B59888D6AC5BBD5B872FF1
+
+— rsa-src 复刻：公钥解密签名块 —
+Base64    : 256 B（RSA 2048 位）
+Padding   : 0001FFFFFFFFFFFF…902EA07C33A3B88D221A0055DEE95B2F（00 01 FF…00 结构正确）
+DigestInfo: SHA1 (1.3.14.3.2.26) @ 偏移 221
+签名内 SHA1: 34ED0AD4902EA07C33A3B88D221A0055DEE95B2F
+文件  SHA1: 34ED0AD4902EA07C33A3B88D221A0055DEE95B2F
+老工具判据（末尾 20 字节 == 文件 SHA1）: Verified OK
+严格 PKCS#1 v1.5 验签: OK
+
+— 对比另一张证书 —
+对方 SHA1 : E86C3B52F9E662E8E4B59888D6AC5BBD5B872FF1（CN=Manufacturer Signing Key 162-1-1,OU=Mobile Devices,O=Motorola Inc,L=Libertyville,ST=Illinois,C=US）
+是否同一张: 是
+用对方证书验本包签名: OK（私钥仍是同一把）
+
+— 链验证 —
+域根      : CN=Manufacturer Domain EzX Native 162-1,OU=Mobile Devices,O=Motorola Inc,L=Libertyville,ST=Illinois,C=US（SHA1 797788B83256E10D327039B95355752E377AFE5D）
+链结论    : 包内证书由该域根签发
+
+### 用新证书重签后
+mpkg      : C:\Users\ZHAOLI~1\AppData\Local\Temp\e6cmp_3m_es8ig\signed_new.mpkg.tar.gz（21 个成员）
+对象      : MCleaner/MCleaner.desktop
+Exec 文件 : MCleaner/MCleaner（223712 B）
+包内证书  : CN=Manufacturer Signing Key 162-1-1,OU=Mobile Devices,O=Motorola Inc,L=Libertyville,ST=Illinois,C=US
+签发者    : CN=Manufacturer Domain EzX Native 162-1,OU=Mobile Devices,O=Motorola Inc,L=Libertyville,ST=Illinois,C=US
+序列号    : 0x06A6    有效期 2005-12-14 → 2049-12-31
+证书 SHA1 : 4A71191B51250AA4233A3ACEE93F2538413580B2
+
+— rsa-src 复刻：公钥解密签名块 —
+Base64    : 256 B（RSA 2048 位）
+Padding   : 0001FFFFFFFFFFFF…902EA07C33A3B88D221A0055DEE95B2F（00 01 FF…00 结构正确）
+DigestInfo: SHA1 (1.3.14.3.2.26) @ 偏移 221
+签名内 SHA1: 34ED0AD4902EA07C33A3B88D221A0055DEE95B2F
+文件  SHA1: 34ED0AD4902EA07C33A3B88D221A0055DEE95B2F
+老工具判据（末尾 20 字节 == 文件 SHA1）: Verified OK
+严格 PKCS#1 v1.5 验签: OK
+
+— 对比另一张证书 —
+对方 SHA1 : E86C3B52F9E662E8E4B59888D6AC5BBD5B872FF1（CN=Manufacturer Signing Key 162-1-1,OU=Mobile Devices,O=Motorola Inc,L=Libertyville,ST=Illinois,C=US）
+是否同一张: 否，说明包内证书已被替换
+用对方证书验本包签名: FAIL（私钥已更换）
+
+— 链验证 —
+域根      : CN=Manufacturer Domain EzX Native 162-1,OU=Mobile Devices,O=Motorola Inc,L=Libertyville,ST=Illinois,C=US（SHA1 ADA405C68B1EB3A0C493A01EC4D3DB811CF521C5）
+链结论    : 包内证书由该域根签发
+
+### 新包再用官方域根验链（应为失败）
+链结论    : 包内证书不是该域根签发的（InvalidSignature）

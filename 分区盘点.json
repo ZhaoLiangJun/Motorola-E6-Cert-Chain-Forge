@@ -1,0 +1,418 @@
+[
+ {
+  "dir": "CG34",
+  "files": 2284,
+  "dirs": 51,
+  "bytes": 16170107,
+  "top": [
+   "Alert_factory_test.mid",
+   "addressbook",
+   "alertstyle",
+   "animation",
+   "di_default",
+   "ezx_resource_version.txt",
+   "funlight",
+   "icon",
+   "mediaeditor",
+   "mms_card",
+   "mystuff",
+   "phone",
+   "picture",
+   "preloadapps",
+   "printing",
+   "quickpage",
+   "quicktext",
+   "ringtone",
+   "screen3",
+   "skin",
+   "soundfile",
+   "theme",
+   "videos",
+   "wav"
+  ],
+  "ext": {
+   ".gif": 2025,
+   ".png": 115,
+   ".jpg": 36,
+   ".mid": 19,
+   ".dat": 14,
+   "(无扩展名)": 10,
+   ".pre": 9,
+   ".pts": 7,
+   ".wav": 5,
+   ".htm": 5,
+   ".cfg": 4,
+   ".bmp": 4
+  },
+  "largest": [
+   [
+    "C:\\Users\\ZhaoLiangJun\\Documents\\E6E_CMCC_Nolock_R535C12_G_11.85.06R\\CG34\\icon\\iconres.ezx",
+    3626544
+   ],
+   [
+    "C:\\Users\\ZhaoLiangJun\\Documents\\E6E_CMCC_Nolock_R535C12_G_11.85.06R\\CG34\\skin\\default2\\iconres.ezx",
+    750636
+   ],
+   [
+    "C:\\Users\\ZhaoLiangJun\\Documents\\E6E_CMCC_Nolock_R535C12_G_11.85.06R\\CG34\\skin\\default3\\iconres.ezx",
+    694360
+   ],
+   [
+    "C:\\Users\\ZhaoLiangJun\\Documents\\E6E_CMCC_Nolock_R535C12_G_11.85.06R\\CG34\\preloadapps\\qtapps\\cimplayer\\CimPlayer",
+    573788
+   ],
+   [
+    "C:\\Users\\ZhaoLiangJun\\Documents\\E6E_CMCC_Nolock_R535C12_G_11.85.06R\\CG34\\preloadapps\\qtapps\\talkingdict\\dictdata\\Ch.dat",
+    479128
+   ]
+  ]
+ },
+ {
+  "dir": "CG35",
+  "files": 2,
+  "dirs": 19,
+  "bytes": 299520,
+  "top": [
+   ".check_db",
+   "download",
+   "download_modules",
+   "etc_files",
+   "ssm",
+   "sysDatabase"
+  ],
+  "ext": {
+   ".0000000004": 1,
+   ".db": 1
+  },
+  "largest": [
+   [
+    "C:\\Users\\ZhaoLiangJun\\Documents\\E6E_CMCC_Nolock_R535C12_G_11.85.06R\\CG35\\sysDatabase\\main.db",
+    168448
+   ],
+   [
+    "C:\\Users\\ZhaoLiangJun\\Documents\\E6E_CMCC_Nolock_R535C12_G_11.85.06R\\CG35\\sysDatabase\\log.0000000004",
+    131072
+   ]
+  ]
+ },
+ {
+  "dir": "CG36",
+  "files": 35,
+  "dirs": 38,
+  "bytes": 1963146,
+  "top": [
+   ".check",
+   ".check_user",
+   ".preload",
+   ".system",
+   "download",
+   "download_modules",
+   "etc_files",
+   "ezx_aplog.cfg",
+   "sysDatabase",
+   "特殊数据2006_0001DCA4=00020000-0000235C",
+   "特殊数据2006_0003E6E4=00040000-0000191C",
+   "特殊数据2006_0005E83C=00060000-000017C4",
+   "特殊数据2006_0007E158=00080000-00001EA8",
+   "特殊数据2006_0009E05C=000A0000-00001FA4",
+   "特殊数据2006_000BE7F8=000C0000-00001808",
+   "特殊数据2006_000DE1C0=000E0000-00001E40",
+   "特殊数据2006_000FE4B4=00100000-00001B4C",
+   "特殊数据2006_0011E740=00120000-000018C0",
+   "特殊数据2006_0013E684=00140000-0000197C",
+   "特殊数据2006_0015E6D4=00160000-0000192C",
+   "特殊数据2006_0017DE8C=00180000-00002174",
+   "特殊数据2006_0019E83C=001A0000-000017C4",
+   "特殊数据2006_001BE83C=001C0000-000017C4",
+   "特殊数据2006_001DEA88=001E0000-00001578"
+  ],
+  "ext": {
+   "(无扩展名)": 18,
+   ".jar": 8,
+   ".jad": 8,
+   ".cfg": 1
+  },
+  "largest": [
+   [
+    "C:\\Users\\ZhaoLiangJun\\Documents\\E6E_CMCC_Nolock_R535C12_G_11.85.06R\\CG36\\.preload\\Moh_MOTOROKR_E6_F_SC_VER_1_0_4.drm.jar",
+    393373
+   ],
+   [
+    "C:\\Users\\ZhaoLiangJun\\Documents\\E6E_CMCC_Nolock_R535C12_G_11.85.06R\\CG36\\.preload\\CallawayTour_Macau_F_ENSCTC_VER_2_1_24.jar",
+    308907
+   ],
+   [
+    "C:\\Users\\ZhaoLiangJun\\Documents\\E6E_CMCC_Nolock_R535C12_G_11.85.06R\\CG36\\.preload\\LegendEOL_MOTOROKRE6_F_SC_VER_1_0_6.jar",
+    270311
+   ],
+   [
+    "C:\\Users\\ZhaoLiangJun\\Documents\\E6E_CMCC_Nolock_R535C12_G_11.85.06R\\CG36\\.preload\\BlockBreakerDeluxe_Macau_CN_VER_1_2_1.drm.jar",
+    234957
+   ],
+   [
+    "C:\\Users\\ZhaoLiangJun\\Documents\\E6E_CMCC_Nolock_R535C12_G_11.85.06R\\CG36\\.preload\\AdventureIsland_MOTOROLA_E6_F_SC_VER_1_0_5.drm.jar",
+    228541
+   ]
+  ]
+ },
+ {
+  "dir": "CG37",
+  "files": 51,
+  "dirs": 5,
+  "bytes": 28918,
+  "top": [
+   ".policy",
+   "cert",
+   "drm",
+   "ezx_security.cfg",
+   "ezx_setup_version.txt",
+   "ezx_timestamp.cfg",
+   "sc.policy",
+   "sc.resource",
+   "sc_DB.imap",
+   "sc_TAPI.imap"
+  ],
+  "ext": {
+   "(无扩展名)": 24,
+   ".cer": 17,
+   ".txt": 4,
+   ".cfg": 2,
+   ".imap": 2,
+   ".policy": 1,
+   ".resource": 1
+  },
+  "largest": [
+   [
+    "C:\\Users\\ZhaoLiangJun\\Documents\\E6E_CMCC_Nolock_R535C12_G_11.85.06R\\CG37\\.policy\\_devdomain.txt",
+    5023
+   ],
+   [
+    "C:\\Users\\ZhaoLiangJun\\Documents\\E6E_CMCC_Nolock_R535C12_G_11.85.06R\\CG37\\.policy\\_certmgt_domain.txt",
+    2497
+   ],
+   [
+    "C:\\Users\\ZhaoLiangJun\\Documents\\E6E_CMCC_Nolock_R535C12_G_11.85.06R\\CG37\\.policy\\_service_ctl.txt",
+    2104
+   ],
+   [
+    "C:\\Users\\ZhaoLiangJun\\Documents\\E6E_CMCC_Nolock_R535C12_G_11.85.06R\\CG37\\sc.resource",
+    1486
+   ],
+   [
+    "C:\\Users\\ZhaoLiangJun\\Documents\\E6E_CMCC_Nolock_R535C12_G_11.85.06R\\CG37\\sc_DB.imap",
+    1356
+   ]
+  ]
+ },
+ {
+  "dir": "CG39",
+  "files": 2,
+  "dirs": 0,
+  "bytes": 28722,
+  "top": [
+   "Bootup Logo.gif",
+   "Locked Logo.gif"
+  ],
+  "ext": {
+   ".gif": 2
+  },
+  "largest": [
+   [
+    "C:\\Users\\ZhaoLiangJun\\Documents\\E6E_CMCC_Nolock_R535C12_G_11.85.06R\\CG39\\Bootup Logo.gif",
+    27828
+   ],
+   [
+    "C:\\Users\\ZhaoLiangJun\\Documents\\E6E_CMCC_Nolock_R535C12_G_11.85.06R\\CG39\\Locked Logo.gif",
+    894
+   ]
+  ]
+ },
+ {
+  "dir": "CG41",
+  "files": 287,
+  "dirs": 46,
+  "bytes": 15395333,
+  "top": [
+   "Alert_factory_test.mid",
+   "di_default",
+   "ezx_language_version.txt",
+   "fonts",
+   "inputmethods",
+   "preloadapps",
+   "ringtone",
+   "string",
+   "vui",
+   "wav"
+  ],
+  "ext": {
+   ".qm": 117,
+   ".dat": 74,
+   ".gif": 26,
+   ".0": 13,
+   ".so": 9,
+   ".1": 8,
+   ".png": 6,
+   ".bin": 5,
+   ".cfg": 4,
+   ".txt": 3,
+   ".html": 3,
+   ".raw": 3
+  },
+  "largest": [
+   [
+    "C:\\Users\\ZhaoLiangJun\\Documents\\E6E_CMCC_Nolock_R535C12_G_11.85.06R\\CG41\\vui\\bcr\\Template.dat",
+    3633926
+   ],
+   [
+    "C:\\Users\\ZhaoLiangJun\\Documents\\E6E_CMCC_Nolock_R535C12_G_11.85.06R\\CG41\\preloadapps\\qtapps\\ifv\\ifv-app",
+    2010148
+   ],
+   [
+    "C:\\Users\\ZhaoLiangJun\\Documents\\E6E_CMCC_Nolock_R535C12_G_11.85.06R\\CG41\\fonts\\AMCSL.TTF",
+    1816276
+   ],
+   [
+    "C:\\Users\\ZhaoLiangJun\\Documents\\E6E_CMCC_Nolock_R535C12_G_11.85.06R\\CG41\\inputmethods\\hwr_plugins\\hwr_mcrc_cn.dat",
+    1485788
+   ],
+   [
+    "C:\\Users\\ZhaoLiangJun\\Documents\\E6E_CMCC_Nolock_R535C12_G_11.85.06R\\CG41\\vui\\english\\data\\mcrc_01\\mcrc_eetts_data.bin",
+    1101728
+   ]
+  ]
+ },
+ {
+  "dir": "CG42",
+  "files": 99,
+  "dirs": 2,
+  "bytes": 109509,
+  "top": [
+   "acl.txt",
+   "addrbk_setup.cfg",
+   "connection",
+   "devdetail.wbxml",
+   "drm",
+   "ezx_addressbook.cfg",
+   "ezx_airsync.cfg",
+   "ezx_bluetooth.cfg",
+   "ezx_browser.cfg",
+   "ezx_browser_useragent.cfg",
+   "ezx_call.cfg",
+   "ezx_camera.cfg",
+   "ezx_connection.cfg",
+   "ezx_email.cfg",
+   "ezx_fixeddial.cfg",
+   "ezx_flexbit.cfg",
+   "ezx_fmradio.cfg",
+   "ezx_hardkey.cfg",
+   "ezx_idle.cfg",
+   "ezx_im.cfg",
+   "ezx_misc1.cfg",
+   "ezx_opera.cfg",
+   "ezx_provision.cfg",
+   "ezx_realplayer.cfg",
+   "ezx_screen3.cfg",
+   "ezx_setup_version.txt",
+   "ezx_shortcut.cfg",
+   "ezx_sms.cfg",
+   "ezx_syncml.cfg",
+   "ezx_system.cfg",
+   "ezx_timestamp.cfg",
+   "ezx_voicenote.cfg",
+   "ezx_vpn.cfg",
+   "fstab",
+   "root.bmdf",
+   "root.mdf",
+   "root.wbxml"
+  ],
+  "ext": {
+   "(无扩展名)": 65,
+   ".cfg": 28,
+   ".txt": 2,
+   ".wbxml": 2,
+   ".bmdf": 1,
+   ".mdf": 1
+  },
+  "largest": [
+   [
+    "C:\\Users\\ZhaoLiangJun\\Documents\\E6E_CMCC_Nolock_R535C12_G_11.85.06R\\CG42\\root.mdf",
+    40102
+   ],
+   [
+    "C:\\Users\\ZhaoLiangJun\\Documents\\E6E_CMCC_Nolock_R535C12_G_11.85.06R\\CG42\\root.bmdf",
+    10089
+   ],
+   [
+    "C:\\Users\\ZhaoLiangJun\\Documents\\E6E_CMCC_Nolock_R535C12_G_11.85.06R\\CG42\\devdetail.wbxml",
+    9547
+   ],
+   [
+    "C:\\Users\\ZhaoLiangJun\\Documents\\E6E_CMCC_Nolock_R535C12_G_11.85.06R\\CG42\\ezx_screen3.cfg",
+    7969
+   ],
+   [
+    "C:\\Users\\ZhaoLiangJun\\Documents\\E6E_CMCC_Nolock_R535C12_G_11.85.06R\\CG42\\ezx_email.cfg",
+    4853
+   ]
+  ]
+ },
+ {
+  "dir": "CG43",
+  "files": 1296,
+  "dirs": 142,
+  "bytes": 54103176,
+  "top": [
+   ".backup",
+   "bin",
+   "dev",
+   "etc",
+   "ezx_user",
+   "ezxlocal",
+   "home",
+   "lib",
+   "mmc",
+   "proc",
+   "ram",
+   "sbin",
+   "tmp",
+   "usr",
+   "var"
+  ],
+  "ext": {
+   "(无扩展名)": 463,
+   ".0": 248,
+   ".so": 194,
+   ".1": 127,
+   ".gif": 97,
+   ".sh": 34,
+   ".o": 14,
+   ".wav": 11,
+   ".cfg": 10,
+   ".css": 10,
+   ".conf": 7,
+   ".2": 6
+  },
+  "largest": [
+   [
+    "C:\\Users\\ZhaoLiangJun\\Documents\\E6E_CMCC_Nolock_R535C12_G_11.85.06R\\CG43\\usr\\lib\\ezx\\lib\\libqte-mt.so.2.3.8",
+    3903252
+   ],
+   [
+    "C:\\Users\\ZhaoLiangJun\\Documents\\E6E_CMCC_Nolock_R535C12_G_11.85.06R\\CG43\\usr\\SYSqtapp\\opera\\opera",
+    3378696
+   ],
+   [
+    "C:\\Users\\ZhaoLiangJun\\Documents\\E6E_CMCC_Nolock_R535C12_G_11.85.06R\\CG43\\usr\\SYSjava\\kvm",
+    2393356
+   ],
+   [
+    "C:\\Users\\ZhaoLiangJun\\Documents\\E6E_CMCC_Nolock_R535C12_G_11.85.06R\\CG43\\usr\\SYSqtapp\\messaging\\messaging",
+    1727812
+   ],
+   [
+    "C:\\Users\\ZhaoLiangJun\\Documents\\E6E_CMCC_Nolock_R535C12_G_11.85.06R\\CG43\\usr\\lib\\ezx\\lib\\libezxappbase.so.1.0.0",
+    1665796
+   ]
+  ]
+ }
+]

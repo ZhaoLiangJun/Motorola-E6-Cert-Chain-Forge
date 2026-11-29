@@ -1,0 +1,12 @@
+test_v15.py rc=0
+  总计 20，失败 0
+test_v16.py rc=0
+  总计 19，失败 0
+test_gui_smoke.py rc=0
+  总计 18 项，失败 0
+test_v14.py rc=0
+  总计 33，失败 0
+test_new_desktop.py rc=0
+  总计 17 项，失败 0
+test_newfeatures.py rc=0
+  总计 12，失败 0

@@ -1,0 +1,21 @@
+import sys, os, base64
+sys.path.insert(0,".")
+import E6CertChainForge as G, e6forge as fg
+a=G.App(); a.update()
+ct=open("_ct.txt",encoding="utf-8").read().strip()
+a.cipher_t_cipher.insert("1.0", ct); a._cipher_use_official(a.cipher_t_cert)
+a._cipher_parse()
+logtxt = a.txt_log.get("1.0","end")
+print("LOG HAS:", "这 256 字节是什么" in logtxt, "数字是怎么对应上的" in logtxt)
+print([l for l in logtxt.splitlines() if "这 256" in l or "合计" in l][:3])
+# 带原程序的路径
+ch=fg.Chain("162"); ch.generate()
+exe=os.path.abspath("e6forge.py"); data=open(exe,"rb").read()
+e=fg.make_entries(ch.leaf_der, ch.leaf_key, data)
+a.cipher_t_cipher.delete("1.0","end"); a.cipher_t_cipher.insert("1.0", e["sig_b64"])
+a._cipher_set_cert(a.cipher_t_cert, ch.leaf_der, "x")
+a.var_cipher_exe.set(exe)
+a._cipher_parse()
+t=a.txt_cipher.get("1.0","end")
+print("FULL HAS layout:", "这 256 字节是什么" in t, "| match line:", "签名内 SHA1" in t)
+a.destroy()

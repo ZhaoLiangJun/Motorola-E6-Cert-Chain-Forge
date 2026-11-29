@@ -1,0 +1,21 @@
+[OK] 11 个页签
+[OK] 页签顺序正确
+[OK] ④ 页校验输出与签名输出共用控件
+[OK] ④ 有 mpkg 与校验输入
+[OK] ⑤ 表单已搬到桌面项页
+[OK] 生成预览含 Exec = IDE
+[OK] 载入反填 Name/Exec
+[OK] SysRegistry 段头是 UUID
+[OK] 含 Type = 2
+[OK] 含 Attribute = 1
+[OK] 含 Name = IDE
+[OK] 含 Exec = IDE
+[OK] 含 UserID = ezx
+[OK] 含 Daemon = 0
+[OK] SysMenuTree 挂到 Extra 分类
+[OK] SysMime 段含 AppList/AppID
+[OK] 7 个分类 UUID
+[OK] 界面生成三份片段
+[OK] 保存 3 个片段文件
+[OK] 策略导出后跳到第 7 页
+总计 20，失败 0

@@ -1,0 +1,13 @@
+#!/sh
+find / -name "*.desktop" 2>/dev/null
+echo "=== x509 ==="
+ls -la /usr/securesetup/cert/x509
+echo "=== wtls ==="
+ls -la /usr/securesetup/cert/wtls
+echo "=== devdomain domains ==="
+grep -c "domain:" /usr/securesetup/.policy/_devdomain.txt
+grep "domain:" /usr/securesetup/.policy/_devdomain.txt
+echo "=== certmgt domains ==="
+grep "domain:" /usr/securesetup/.policy/_certmgt_domain.txt
+echo "=== service_ctl ==="
+cat /usr/securesetup/.policy/_service_ctl.txt

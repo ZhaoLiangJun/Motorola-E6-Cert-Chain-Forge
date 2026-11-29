@@ -1,0 +1,345 @@
+﻿============================================================================================
+CG37 / /usr/securesetup（roflash4）全量解码
+来源：E6E_CMCC_Nolock_R535C12_G_11.85.06R\CG37   共 51 文件 / 28918 字节
+============================================================================================
+
+【1】目录结构
+  ./   (7 文件)
+      ezx_security.cfg                               83
+      ezx_setup_version.txt                          30
+      ezx_timestamp.cfg                              47
+      sc.policy                                      54
+      sc.resource                                    1486
+      sc_DB.imap                                     1356
+      sc_TAPI.imap                                   112
+  .policy/   (3 文件)
+      _certmgt_domain.txt                            2497
+      _devdomain.txt                                 5023
+      _service_ctl.txt                               2104
+  cert/   (空)
+  cert/wtls/   (空)
+  cert/x509/   (17 文件)
+      CFCAOPERATION.cer                              656
+      CFCAPOLICY.cer                                 649
+      CFCAROOT.cer                                   717
+      CMCC Sub-CA.cer                                751
+      Entrust Secure Server.cer                      1244
+      GTE CyberTrust Global Root.cer                 606
+      RSA Secure Server Certification Authority.cer  568
+      SifangStockTrade.cer                           752
+      Thawte Premium Server CA.cer                   811
+      Thawte Server CA.cer                           791
+      Verisign Class 3 PPCA - G2.cer                 774
+      Verisign Class 3 PPCA - G3.cer                 1054
+      Verisign Class 3 PPCA.cer                      576
+      Versign Class 1 PPCA - G3.cer                  1054
+      Versign Class 2 PPCA - G2.cer                  775
+      Versign Class 4 PPCA.cer                       774
+      kms.cer                                        1126
+  drm/   (24 文件)
+      43SbAzHmJQE9zFk2W7e1Uv4l5vA=                   96
+      7BTL8nEtnU4vlHTxtfxkN4a08wM=                   96
+      A9f6uC0iXuyIUb9py-DLSitZJ0c=                   96
+      C4VyxhqShHMBo056FEfMdXzk9og=                   96
+      GJ1U4Yc1sNKb35kZds8XnfcSMG4=                   96
+      H0jiGxvWVJZctVR93NTWl1zGIRM=                   96
+      Q8s6CTQB4nlo9cFED4zB9vN1_q4=                   240
+      VDEZpkMyiFKFdHAsHjuNC0bbnCw=                   96
+      WBqg1kI-eWD4baDZFHJxdwF-tXA=                   96
+      X35Lu1mKLRyYkfcGn6R7mzEHJgs=                   96
+      Yx3V31tHSB7em2cQCESOlvLcZlg=                   96
+      dMR0lGx1BM5JscsCqVXwT4CulrM=                   96
+      fm9yV2Fro7TRyGJaSOs0cpsBsxs=                   96
+      jXn0krWruQTzHGlcDoa92LLFrPE=                   96
+      jtcVtqVtQsIWs2tGkTWOrgh0LBs=                   96
+      p0yvzOmBtZwvUD78HitE0ePp3Xw=                   96
+      pp4GonKBnKGZtFfzEATygkr0ej4=                   96
+      qFCCO0oZr0LMs5VpthoO8XZYJ1U=                   96
+      qJo2NAzbbpLWGXI9GyUyG7yCcNs=                   96
+      uAaWlwK4EvWY8WVoSDzlIxhOIHc=                   96
+      vz09LMSXGxlDLZgGZpN8-C4IFI4=                   96
+      wZzGB1IQ0SOJ1781UW9UVtqp7m4=                   96
+      xdkh0_MwBE73XZymSWxIv8_RfhA=                   96
+      xqM7ZLvEq0SdWnwNFahx54o1yiI=                   96
+
+【2】ezx_security.cfg / 版本 / 时间戳
+  --- ezx_security.cfg ---
+    [SYS_FLEX_TABLE]
+    0 = 0
+    1 = 0
+    2 = 0
+    3 = 0
+    4 = 0
+    5 = 536870912
+    6 = 0
+    7 = 512
+    8 = 0
+    
+    
+  --- ezx_setup_version.txt ---
+    GAS_ASIA_GSXMEIMAPCNCMNSL_E002
+  --- ezx_timestamp.cfg ---
+    [ezx_timestamp]
+    ezx_timestamp = 20070807172955
+
+【3】.policy/_devdomain.txt —— 设备域定义（X.509 根证书按域绑定）
+  domain=MotorolaE2E    type=0  rootcert(base64,1124字符)
+      证书主题: C=CN, O=Motorola, OU=PCS,E2EAsia, CN=Motorola J2ME Root CA
+      签发者  : C=CN, O=Motorola, OU=PCS,E2EAsia, CN=Motorola J2ME Root CA
+      有效期  : 000101000000Z → 371231235959Z   RSA 2056 bit   serial 00DACBF8ACB56302534FF9565FCED71825
+  domain=DOMAIN.159-1   type=2  rootcert(base64,1252字符)
+      证书主题: C=US, ST=Illinois, L=Libertyville, O=Motorola Inc, OU=Mobile Devices, CN=Trusted Third Party Domain 159-1
+      签发者  : O=Motorola Inc, OU=Motorola PKI, CN=HAB CA 159
+      有效期  : 051212185803Z → 201212185803Z   RSA 2056 bit   serial 069A
+  domain=DOMAIN.160-1   type=0  rootcert(base64,1244字符)
+      证书主题: C=US, ST=Illinois, L=Libertyville, O=Motorola Inc, OU=Mobile Devices, CN=Manufacturer Domain 160-1
+      签发者  : O=Motorola Inc, OU=Motorola PKI, CN=HAB CA 160
+      有效期  : 051212190801Z → 201212190801Z   RSA 2056 bit   serial 069D
+  domain=DOMAIN.161-1   type=1  rootcert(base64,1240字符)
+      证书主题: C=US, ST=Illinois, L=Libertyville, O=Motorola Inc, OU=Mobile Devices, CN=Operator Domain 161-1
+      签发者  : O=Motorola Inc, OU=Motorola PKI, CN=HAB CA 161
+      有效期  : 051212214246Z → 201212214246Z   RSA 2056 bit   serial 06A0
+
+【4】.policy/_certmgt_domain.txt —— 允许安装（allowinstall）的证书域
+  domain=MotorolaE2E    type=0  allowinstall=1
+  domain=DOMAIN.162-1   type=0  allowinstall=1
+
+【5】.policy/_service_ctl.txt —— 四个域的 TAPI 能力授权（可读版策略）
+  domain: untrusted
+  blanket: Accept a voice connection
+  blanket(oneshot): Multiparty call, Get signal level, Modify calendar events
+  session: Resume an existing connection, Send point-point message, Read tasks, Read messages, Modify messages, Read contact
+  session(oneshot): Query network status
+  blanket(session): Initiate a GPRS connection, Initiate a CSD connection, Explicit call transfer, Terminate an existing connection, Read calendar events
+  allow: Initiate a voice connection
+  domain: operator
+  blanket: Initiate a voice connection, Accept a voice connection, Initiate a GPRS connection, Initiate a CSD connection, Call forward, Multiparty call, Call divert, Explicit call transfer, Terminate an existing connection, Hold an existing connection, Resume an existing connection, Send point-point message, Query network status, Get signal level, Get call list, Read calendar events, Modify calendar events, Read tasks, Modify tasks, Read messages, Modify messages, Read contact, Modify contact, Read email, Modify email
+  domain: manufacturer
+  allow: Initiate a voice connection, Accept a voice connection, Initiate a GPRS connection, Initiate a CSD connection, Call forward, Multiparty call, Call divert, Explicit call transfer, Terminate an existing connection, Hold an existing connection, Resume an existing connection, Send point-point message, Query network status, Get signal level, Get call list, Read calendar events, Modify calendar events, Read tasks, Modify tasks, Read messages, Modify messages, Read contact, Modify contact, Read email, Modify email
+  domain: third party
+  blanket: Initiate a voice connection, Accept a voice connection, Initiate a GPRS connection, Initiate a CSD connection, Call forward, Multiparty call, Call divert, Explicit call transfer, Terminate an existing connection, Hold an existing connection, Resume an existing connection, Send point-point message, Query network status, Get signal level, Get call list, Read calendar events, Modify calendar events, Read tasks, Modify tasks, Read messages, Modify messages, Read contact, Modify contact, Read email, Modify email
+
+【6】sc.policy —— 运行时权限矩阵（54 字节，count=25）
+  十六进制: 19 00 11 11 11 11 11 11 11 11 11 11 11 11 10 22 22 22 22 22 22 22 22 22 22 22 22 20 22 22 22 22 22 22 22 22 22 22 22 22 20 20 15 65 33 30 30 40 45 03 45 50 05 00
+  头: count = 25   载荷 52 字节
+  记录区: 2 字节/条 × 25 条   尾标: 0x05 0x00
+    #01  0x11 0x11   (nibbles 1,1,1,1)
+    #02  0x11 0x11   (nibbles 1,1,1,1)
+    #03  0x11 0x11   (nibbles 1,1,1,1)
+    #04  0x11 0x11   (nibbles 1,1,1,1)
+    #05  0x11 0x11   (nibbles 1,1,1,1)
+    #06  0x11 0x11   (nibbles 1,1,1,1)
+    #07  0x10 0x22   (nibbles 1,0,2,2)
+    #08  0x22 0x22   (nibbles 2,2,2,2)
+    #09  0x22 0x22   (nibbles 2,2,2,2)
+    #10  0x22 0x22   (nibbles 2,2,2,2)
+    #11  0x22 0x22   (nibbles 2,2,2,2)
+    #12  0x22 0x22   (nibbles 2,2,2,2)
+    #13  0x22 0x20   (nibbles 2,2,2,0)
+    #14  0x22 0x22   (nibbles 2,2,2,2)
+    #15  0x22 0x22   (nibbles 2,2,2,2)
+    #16  0x22 0x22   (nibbles 2,2,2,2)
+    #17  0x22 0x22   (nibbles 2,2,2,2)
+    #18  0x22 0x22   (nibbles 2,2,2,2)
+    #19  0x22 0x22   (nibbles 2,2,2,2)
+    #20  0x20 0x20   (nibbles 2,0,2,0)
+    #21  0x15 0x65   (nibbles 1,5,6,5)
+    #22  0x33 0x30   (nibbles 3,3,3,0)
+    #23  0x30 0x40   (nibbles 3,0,4,0)
+    #24  0x45 0x03   (nibbles 4,5,0,3)
+    #25  0x45 0x50   (nibbles 4,5,5,0)
+
+【7】sc.resource —— UI 权限提示文案表（25 条，偏移表 + 字符串池）
+  count=25  字符串池起点=0x98  表区=0x06-0x96
+    #01  0x0098-0x00DA  66B   TXT_RID_LABEL_ACCEPT_A_VOICE_CONNECTION      accept a voice connection
+    #02  0x00DA-0x0102  40B   TXT_RID_LABEL_CALL_FORWARD                   call forward
+    #03  0x0102-0x0148  70B   TXT_RID_LABEL_INITIATE_A_VOICE_CONNECTION    initiate a voice connection
+    #04  0x0148-0x018E  70B   TXT_RID_LABEL_SEND_POINT_MINUS_POINT_MESSAGE send point-point message
+    #05  0x018E-0x01C6  56B   TXT_RID_LABEL_QUERY_NETWORK_STATUS           query network status
+    #06  0x01C6-0x0210  74B   TXT_RID_LABEL_RESUME_AN_EXISTING_CONNECTION  resume an existing connection
+    #07  0x0210-0x024C  60B   TXT_RID_LABEL_EXPLICIT_CALL_TRANSFER         explicit call transfer
+    #08  0x024C-0x0290  68B   TXT_RID_LABEL_INITIATE_A_GPRS_CONNECTION     initiate a GPRS connection
+    #09  0x0290-0x02D2  66B   TXT_RID_LABEL_INITIATE_A_CSD_CONNECTION      initiate a CSD connection
+    #10  0x02D2-0x02F8  38B   TXT_RID_LABEL_CALL_DIVERT                    call divert
+    #11  0x02F8-0x0348  80B   TXT_RID_LABEL_TERMINATE_AN_EXISTING_CONNECTION terminate an existing connection
+    #12  0x0348-0x0372  42B   TXT_RID_LABEL_GET_CALL_LIST                  get call list
+    #13  0x0372-0x03A2  48B   TXT_RID_LABEL_GET_SIGNAL_LEVEL               get signal level
+    #14  0x03A2-0x03E8  70B   TXT_RID_LABEL_HOLD_AN_EXISTING_CONNECTION    hold an existing connection
+    #15  0x03E8-0x0416  46B   TXT_RID_LABEL_MULTIPARTY_CALL                multiparty call
+    #16  0x0416-0x043E  40B   TXT_RID_LABEL_READ_CONTACT                   read contact
+    #17  0x043E-0x046A  44B   TXT_RID_LABEL_MODIFY_CONTACT                 modify contact
+    #18  0x046A-0x04A2  56B   TXT_RID_LABEL_READ_CALENDAR_EVENTS           read calendar events
+    #19  0x04A2-0x04DE  60B   TXT_RID_LABEL_MODIFY_CALENDAR_EVENTS         modify calendar events
+    #20  0x04DE-0x0508  42B   TXT_RID_LABEL_READ_MESSAGES                  read messages
+    #21  0x0508-0x0536  46B   TXT_RID_LABEL_MODIFY_MESSAGES                modify messages
+    #22  0x0536-0x055A  36B   TXT_RID_LABEL_READ_EMAIL                     read email
+    #23  0x055A-0x0582  40B   TXT_RID_LABEL_MODIFY_EMAIL                   modify email
+    #24  0x0582-0x05A6  36B   TXT_RID_LABEL_READ_TASKS                     read tasks
+    #25  0x05A6-0x05CE  40B   TXT_RID_LABEL_MODIFY_TASKS                   modify tasks
+
+【8】sc_TAPI.imap —— TAPI 服务 id → 标签映射（15 条）
+  count=15
+    id=0x01  len=1  name='0'
+    id=0x02  len=1  name='1'
+    id=0x03  len=2  name='10'
+    id=0x04  len=2  name='11'
+    id=0x05  len=2  name='12'
+    id=0x06  len=2  name='13'
+    id=0x07  len=2  name='14'
+    id=0x08  len=1  name='2'
+    id=0x09  len=1  name='3'
+    id=0x0A  len=1  name='4'
+    id=0x0B  len=1  name='5'
+    id=0x0C  len=1  name='6'
+    id=0x0D  len=1  name='7'
+    id=0x0E  len=1  name='8'
+    id=0x0F  len=1  name='9'
+
+【9】sc_DB.imap —— DB 表/列访问映射（50 条）
+  count=50
+    id=0x10  main|CL_Address|r
+    id=0x11  main|CL_Address|w
+    id=0x10  main|CL_Basic|r
+    id=0x11  main|CL_Basic|w
+    id=0x10  main|CL_Category2Contact|r
+    id=0x11  main|CL_Category2Contact|w
+    id=0x10  main|CL_Category|r
+    id=0x11  main|CL_Category|w
+    id=0x10  main|CL_Content|r
+    id=0x11  main|CL_Content|w
+    id=0x10  main|CL_FreqAddress|r
+    id=0x11  main|CL_FreqAddress|w
+    id=0x10  main|CL_FreqCall|r
+    id=0x11  main|CL_FreqCall|w
+    id=0x10  main|CL_FreqEmail|r
+    id=0x11  main|CL_FreqEmail|w
+    id=0x10  main|CL_FreqMsg|r
+    id=0x11  main|CL_FreqMsg|w
+    id=0x10  main|CL_Recipients|r
+    id=0x11  main|CL_Recipients|w
+    id=0x10  main|CL_VoiceTag|r
+    id=0x11  main|CL_VoiceTag|w
+    id=0x12  main|cal_table_event|r
+    id=0x13  main|cal_table_event|w
+    id=0x12  main|cal_table_exception|r
+    id=0x13  main|cal_table_exception|w
+    id=0x14  main|cb_table_in_flash|r
+    id=0x15  main|cb_table_in_flash|w
+    id=0x14  main|ems_simcard_table_in_ram|r
+    id=0x15  main|ems_simcard_table_in_ram|w
+    id=0x14  main|ems_table_in_flash|r
+    id=0x15  main|ems_table_in_flash|w
+    id=0x16  main|mail|r
+    id=0x17  main|mail|w
+    id=0x14  main|mms_autodw_table_in_flash|r
+    id=0x15  main|mms_autodw_table_in_flash|w
+    id=0x14  main|mms_table_in_flash|r
+    id=0x15  main|mms_table_in_flash|w
+    id=0x14  main|msgctr_folder_table|r
+    id=0x15  main|msgctr_folder_table|w
+    id=0x18  main|task_table_task|r
+    id=0x19  main|task_table_task|w
+    id=0x16  main|track|r
+    id=0x17  main|track|w
+    id=0x14  main|wap_msg_table_in_flash|r
+    id=0x15  main|wap_msg_table_in_flash|w
+    id=0x10  temp|fixdial_table|r
+    id=0x11  temp|fixdial_table|w
+    id=0x10  temp|sim_table|r
+    id=0x11  temp|sim_table|w
+
+【10】cert/x509 证书清单（17 张，wtls 目录为空）
+  CFCAOPERATION.cer
+     subject : C=CN, O=CFCA Operation CA
+     issuer  : C=CN, O=CFCA Policy CA
+     valid   : 000612074952Z → 200612043706Z    RSA 1032 bit    656 字节    serial 39448BB9
+  CFCAPOLICY.cer
+     subject : C=CN, O=CFCA Policy CA
+     issuer  : C=CN, O=CFCA Root CA
+     valid   : 000612063655Z → 200612043706Z    RSA 1032 bit    649 字节    serial 394468AB
+  CFCAROOT.cer
+     subject : C=CN, O=CFCA Root CA
+     issuer  : C=CN, O=CFCA Root CA
+     valid   : 000612040706Z → 200612043706Z    RSA 1032 bit    717 字节    serial 39446898
+  CMCC Sub-CA.cer
+     subject : C=CN, ST=BEIJING, O=China Mobile Communications Corp., OU=YANFA, CN=China Mobile Sub-CA
+     issuer  : C=CN, O=China Mobile Communications Corp., CN=China Mobile Root CA
+     valid   : 051231160000Z → 211231155959Z    RSA 1032 bit    751 字节    serial 009D1B25431197B8F1EC7E82A910EAA2CC
+  Entrust Secure Server.cer
+     subject : C=US, O=Entrust.net, OU=www.entrust.net/CPS incorp. by ref. (limits liab.), OU=(c) 1999 Entrust.net Limited, CN=Entrust.net Secure Server Certification Authority
+     issuer  : C=US, O=Entrust.net, OU=www.entrust.net/CPS incorp. by ref. (limits liab.), OU=(c) 1999 Entrust.net Limited, CN=Entrust.net Secure Server Certification Authority
+     valid   : 990525160940Z → 190525163940Z    RSA 1032 bit    1244 字节    serial 374AD243
+  GTE CyberTrust Global Root.cer
+     subject : C=US, O=GTE Corporation, OU=GTE CyberTrust Solutions, Inc., CN=GTE CyberTrust Global Root
+     issuer  : C=US, O=GTE Corporation, OU=GTE CyberTrust Solutions, Inc., CN=GTE CyberTrust Global Root
+     valid   : 980813002900Z → 180813235900Z    RSA 1032 bit    606 字节    serial 01A5
+  RSA Secure Server Certification Authority.cer
+     subject : C=US, O=RSA Data Security, Inc., OU=Secure Server Certification Authority
+     issuer  : C=US, O=RSA Data Security, Inc., OU=Secure Server Certification Authority
+     valid   : 941109000000Z → 100107235959Z    RSA 1008 bit    568 字节    serial 02AD667E4E45FE5E576F3C98195EDDC0
+  SifangStockTrade.cer
+     subject : C=CN, ST=Shanghai, L=Shangai, O=Jettronic Ltd, CN=Jettronic
+     issuer  : C=CN, ST=Shanghai, L=Shangai, O=Jettronic Ltd, CN=Jettronic
+     valid   : 030717032322Z → 230712032322Z    RSA 1032 bit    752 字节    serial 00
+  Thawte Premium Server CA.cer
+     subject : C=ZA, ST=Western Cape, L=Cape Town, O=Thawte Consulting cc, OU=Certification Services Division, CN=Thawte Premium Server CA, email=premium-server@thawte.com
+     issuer  : C=ZA, ST=Western Cape, L=Cape Town, O=Thawte Consulting cc, OU=Certification Services Division, CN=Thawte Premium Server CA, email=premium-server@thawte.com
+     valid   : 960801000000Z → 201231235959Z    RSA 1032 bit    811 字节    serial 01
+  Thawte Server CA.cer
+     subject : C=ZA, ST=Western Cape, L=Cape Town, O=Thawte Consulting cc, OU=Certification Services Division, CN=Thawte Server CA, email=server-certs@thawte.com
+     issuer  : C=ZA, ST=Western Cape, L=Cape Town, O=Thawte Consulting cc, OU=Certification Services Division, CN=Thawte Server CA, email=server-certs@thawte.com
+     valid   : 960801000000Z → 201231235959Z    RSA 1032 bit    791 字节    serial 01
+  Verisign Class 3 PPCA - G2.cer
+     subject : C=US, O=VeriSign, Inc., OU=Class 3 Public Primary Certification Authority - G2, OU=(c) 1998 VeriSign, Inc. - For authorized use only, OU=VeriSign Trust Network
+     issuer  : C=US, O=VeriSign, Inc., OU=Class 3 Public Primary Certification Authority - G2, OU=(c) 1998 VeriSign, Inc. - For authorized use only, OU=VeriSign Trust Network
+     valid   : 980518000000Z → 280801235959Z    RSA 1032 bit    774 字节    serial 7DD9FE07CFA81EB7107967FBA78934C6
+  Verisign Class 3 PPCA - G3.cer
+     subject : C=US, O=VeriSign, Inc., OU=VeriSign Trust Network, OU=(c) 1999 VeriSign, Inc. - For authorized use only, CN=VeriSign Class 3 Public Primary Certification Authority - G3
+     issuer  : C=US, O=VeriSign, Inc., OU=VeriSign Trust Network, OU=(c) 1999 VeriSign, Inc. - For authorized use only, CN=VeriSign Class 3 Public Primary Certification Authority - G3
+     valid   : 991001000000Z → 360716235959Z    RSA 2056 bit    1054 字节    serial 009B7E0649A33E62B9D5EE90487129EF57
+  Verisign Class 3 PPCA.cer
+     subject : C=US, O=VeriSign, Inc., OU=Class 3 Public Primary Certification Authority
+     issuer  : C=US, O=VeriSign, Inc., OU=Class 3 Public Primary Certification Authority
+     valid   : 960129000000Z → 280801235959Z    RSA 1032 bit    576 字节    serial 70BAE41D10D92934B638CA7B03CCBABF
+  Versign Class 1 PPCA - G3.cer
+     subject : C=US, O=VeriSign, Inc., OU=VeriSign Trust Network, OU=(c) 1999 VeriSign, Inc. - For authorized use only, CN=VeriSign Class 1 Public Primary Certification Authority - G3
+     issuer  : C=US, O=VeriSign, Inc., OU=VeriSign Trust Network, OU=(c) 1999 VeriSign, Inc. - For authorized use only, CN=VeriSign Class 1 Public Primary Certification Authority - G3
+     valid   : 991001000000Z → 360716235959Z    RSA 2056 bit    1054 字节    serial 008B5B75568454850B00CFAF3848CEB1A4
+  Versign Class 2 PPCA - G2.cer
+     subject : C=US, O=VeriSign, Inc., OU=Class 2 Public Primary Certification Authority - G2, OU=(c) 1998 VeriSign, Inc. - For authorized use only, OU=VeriSign Trust Network
+     issuer  : C=US, O=VeriSign, Inc., OU=Class 2 Public Primary Certification Authority - G2, OU=(c) 1998 VeriSign, Inc. - For authorized use only, OU=VeriSign Trust Network
+     valid   : 980518000000Z → 280801235959Z    RSA 1032 bit    775 字节    serial 00B92F60CC889FA17A4609B85B706C8AAF
+  Versign Class 4 PPCA.cer
+     subject : C=US, O=VeriSign, Inc., OU=Class 4 Public Primary Certification Authority - G2, OU=(c) 1998 VeriSign, Inc. - For authorized use only, OU=VeriSign Trust Network
+     issuer  : C=US, O=VeriSign, Inc., OU=Class 4 Public Primary Certification Authority - G2, OU=(c) 1998 VeriSign, Inc. - For authorized use only, OU=VeriSign Trust Network
+     valid   : 980518000000Z → 180518235959Z    RSA 1032 bit    774 字节    serial 7EB611AB32C841DB5EAC01E3959EFFFD
+  kms.cer
+     subject : C=US, ST=California, L=Emeryville, O=Ofoto, Inc., OU=Terms of use at www.verisign.com/rpa (c)00, CN=secure.kodakmobile.com.cn
+     issuer  : O=VeriSign Trust Network, OU=VeriSign, Inc., OU=VeriSign International Server CA - Class 3, OU=www.verisign.com/CPS Incorp.by Ref. LIABILITY LTD.(c)97 VeriSign
+     valid   : 050707000000Z → 060707235959Z    RSA 1032 bit    1126 字节    serial 4D42CC57585F2F1D9F538A1576C3404C
+
+【11】drm 许可（25 个定长二进制）
+  43SbAzHmJQE9zFk2W7e1Uv4l5vA=  96 字节  head=38d453f2  body@0x20=e6dcdedca9740000
+  7BTL8nEtnU4vlHTxtfxkN4a08wM=  96 字节  head=d6fd6e42  body@0x20=eeaaaa6c3a2e0000
+  A9f6uC0iXuyIUb9py-DLSitZJ0c=  96 字节  head=bc928894  body@0x20=a8f2a88c48850000
+  C4VyxhqShHMBo056FEfMdXzk9og=  96 字节  head=274bf1c8  body@0x20=3fafcc124a780000
+  GJ1U4Yc1sNKb35kZds8XnfcSMG4=  96 字节  head=586cb1bf  body@0x20=114712aa369e0000
+  H0jiGxvWVJZctVR93NTWl1zGIRM=  96 字节  head=7419be3d  body@0x20=c821b37cf9d00000
+  Q8s6CTQB4nlo9cFED4zB9vN1_q4=  240 字节  head=af7b6dae  body@0x20=0d46f0dfcf1d0100
+  VDEZpkMyiFKFdHAsHjuNC0bbnCw=  96 字节  head=2a3f7097  body@0x20=ef9652a14f310000
+  WBqg1kI-eWD4baDZFHJxdwF-tXA=  96 字节  head=9fa2c708  body@0x20=9800cefc21880000
+  X35Lu1mKLRyYkfcGn6R7mzEHJgs=  96 字节  head=2fe5b91b  body@0x20=791ee657f2060000
+  Yx3V31tHSB7em2cQCESOlvLcZlg=  96 字节  head=0905ab7d  body@0x20=57b20a2d3d280000
+  dMR0lGx1BM5JscsCqVXwT4CulrM=  96 字节  head=3085dae9  body@0x20=8e4701a152bc0000
+  fm9yV2Fro7TRyGJaSOs0cpsBsxs=  96 字节  head=2d77c621  body@0x20=e0408ff7a2890000
+  jXn0krWruQTzHGlcDoa92LLFrPE=  96 字节  head=dfb29db6  body@0x20=5e7fd734c3a80000
+  jtcVtqVtQsIWs2tGkTWOrgh0LBs=  96 字节  head=a7fa7ec2  body@0x20=8d351518cebb0000
+  p0yvzOmBtZwvUD78HitE0ePp3Xw=  96 字节  head=1a2a8370  body@0x20=25e57b3ccd410000
+  pp4GonKBnKGZtFfzEATygkr0ej4=  96 字节  head=2f88549e  body@0x20=7b12b768490c0000
+  qFCCO0oZr0LMs5VpthoO8XZYJ1U=  96 字节  head=10b2e574  body@0x20=f36bd39801350000
+  qJo2NAzbbpLWGXI9GyUyG7yCcNs=  96 字节  head=20e4eb9c  body@0x20=d635227ec4f00000
+  uAaWlwK4EvWY8WVoSDzlIxhOIHc=  96 字节  head=b04a74a9  body@0x20=b041f32992bf0000
+  vz09LMSXGxlDLZgGZpN8-C4IFI4=  96 字节  head=fc97ce89  body@0x20=7fc99ac73a540000
+  wZzGB1IQ0SOJ1781UW9UVtqp7m4=  96 字节  head=3fdfd1fe  body@0x20=344d162eb2450000
+  xdkh0_MwBE73XZymSWxIv8_RfhA=  96 字节  head=5ac2004b  body@0x20=8047497695f00000
+  xqM7ZLvEq0SdWnwNFahx54o1yiI=  96 字节  head=8fdb08ed  body@0x20=e66decd57e2c0000

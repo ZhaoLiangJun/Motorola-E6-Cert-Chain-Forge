@@ -1,0 +1,11 @@
+[OK] python: 3.15.2 (tags/v3.15.2:5e58eaa, Oct 25 2026, 17:27:03) [MSC v.1951 64 bit (AMD64)]
+[OK] frozen: True
+[OK] cryptography import: 50.0.2
+[OK] RSA keygen + SHA1 sign: RSA 2048 bits, SHA1 sign = 256 B
+[OK] tkinter: 9.0
+[OK] official samples: root 943 B E=65537, leaf 1029 B, exts 4/4
+[OK] e6forge chain: root 943 B / leaf 1029 B; P×Q=N True; 链验签通过：域根公钥 → leaf 签名 / 链验签通过：HAB CA 公钥 → 域根签名 / 域根非自签（iss≠sub），符合 verifyPath 期望 / DER 长度：域根 943 B（官方 943 B）／leaf 1029 B（官方 1029 B）
+[OK] custom chain / clone / desktop: 自定义链 2 层；复刻 766 B；桌面模板问题 1 项
+
+2026年11月17日 17:32:47
+

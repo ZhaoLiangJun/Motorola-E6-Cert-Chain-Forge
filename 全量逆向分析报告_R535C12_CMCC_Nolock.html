@@ -1,0 +1,195 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>全量逆向分析 · E6E_CMCC_Nolock_R535C12_G_11.85.06R</title>
+<style>
+  :root{--ink:#151d26;--sub:#5c6b7a;--line:#dde5ed;--bg:#f5f8fa;--acc:#0b4f8a;--warn:#a3541a;--ok:#1d6b45;--red:#a83232}
+  *{box-sizing:border-box}
+  body{margin:0 auto;padding:34px 42px 80px;max-width:1180px;color:var(--ink);background:#fff;
+       font:15px/1.75 "Segoe UI","Microsoft YaHei",sans-serif}
+  h1{font-size:25px;margin:0 0 5px}
+  .lead{color:var(--sub);font-size:13.5px;margin-bottom:24px;line-height:1.7}
+  h2{font-size:17.5px;margin:36px 0 12px;padding-left:11px;border-left:4px solid var(--acc)}
+  h3{font-size:15px;margin:20px 0 8px;color:var(--acc)}
+  p{margin:8px 0}
+  table{width:100%;border-collapse:collapse;margin:12px 0;font-size:13px}
+  th,td{border:1px solid var(--line);padding:6px 9px;vertical-align:top;text-align:left}
+  th{background:var(--bg);font-weight:600}
+  code{font-family:Consolas,"Cascadia Mono",monospace;font-size:12.5px;background:#f1f4f7;padding:1px 5px;border-radius:3px;color:#0d3a63}
+  .box{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:13px 17px;margin:14px 0}
+  .kv{display:grid;grid-template-columns:138px 1fr;gap:2px 14px;font-size:13.4px}
+  .kv b{color:var(--sub);font-weight:600}
+  .tag{display:inline-block;font-size:11.4px;padding:1px 8px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--sub);margin:0 5px 4px 0}
+  .tag.r{border-color:#e6c0b6;color:var(--red);background:#fdf3f1}
+  .tag.w{border-color:#e7c9ab;color:var(--warn);background:#fdf7f1}
+  .tag.g{border-color:#bedcc9;color:var(--ok);background:#f2f8f4}
+  pre{background:#101c26;color:#d8e6f0;padding:13px 15px;border-radius:8px;overflow-x:auto;font:12.3px/1.6 Consolas,monospace}
+  pre .c{color:#7ba3c0}
+  ul{margin:8px 0 8px 20px;padding:0}li{margin:4px 0}
+  .flow{display:flex;flex-wrap:wrap;gap:9px;margin:14px 0}
+  .card{flex:1 1 200px;border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+  .card h4{margin:0 0 5px;font-size:13px;color:var(--acc)}
+  .card p{font-size:12.3px;color:var(--sub);margin:0}
+  .arrow{align-self:center;color:#a8b7c4;font-size:17px}
+  .note{border-left:3px solid var(--warn);background:#fdf8f3;padding:10px 14px;font-size:13.2px;border-radius:0 6px 6px 0;margin:13px 0}
+  .bad{border-left:3px solid var(--red);background:#fdf4f3}
+  .foot{margin-top:44px;border-top:1px solid var(--line);padding-top:12px;color:var(--sub);font-size:12.3px}
+</style>
+</head>
+<body>
+
+<h1>全量逆向分析：<mono>E6E_CMCC_Nolock_R535C12_G_11.85.06R</mono></h1>
+<div class="lead">
+目标：摩托罗拉 ROKR E6（EZX Linux 平台）中国移动定制固件包，共 20 个分区镜像 + 8 个已解包分区（4056 个文件 / 约 87 MB 解包内容）
+方法：分区指纹识别（cramfs/JFFS2/裸镜像）→ 分区用途映射（与 <code>etc/init.d/mountfs.sh</code> 互证）→ rootfs 逐层盘点（362 个 ARM ELF）→ 关键配置/脚本/证书静态逆向
+</div>
+
+<div class="box">
+<div class="kv">
+  <b>平台</b><span>Intel XScale（bootloader 自述 <code>blob version 2.0.5-pre2-Intel for barbados</code>）· ARM32 小端 · Qt/Embedded 2（<code>libqte-mt.so.2.3.8</code>）· MontaVista GCC 3.3.1 工具链
+  <b>软件版本</b><span><code>R535C12_G_11.85.06R</code>（基带内同样出现 <code>#(#)r535c12_g_11.85.06r</code>）
+  <b>构建时间</b><span><code>ezx_timestamp = 20070829150247</code> → 2007-08-29 15:02:47
+  <b>定制标识</b><span><code>GAS_ASIA_GSXMEIMAPCNCMNSL</code>（资源 R001 / 设置 E002 / 运行时 S004）· 语言包 <code>LANG064DA</code> · flex ID <code>GSZMCAUEIAPCNCMNSL003</code>
+  <b>规模</b><span>20 个 .smg 分区镜像（约 96 MB）+ 8 个已解包分区（4056 文件 / 87 MB）；rootfs 内 362 个 ARM ELF、45 个 Qt 应用、1296 个文件
+</div>
+</div>
+
+<h2>1. 分区表：谁是什么</h2>
+<table>
+<tr><th style="width:86px">分区</th><th style="width:120px">镜像特征</th><th style="width:128px">运行时挂载</th><th>作用与依据</th></tr>
+<tr><td><code>CG0</code><br>200 B</td><td>裸头（<code>10 21 EE 25 00 00 00 B1 </code>）</td><td>—</td><td>分区描述/占位头，内容不足一扇区</td></tr>
+<tr><td><code>CG1</code><br>2.5 MB</td><td>裸镜像</td><td>基带（BP）</td><td><b>基带固件 + PDS</b>。字符串：<code>MBAN</code>/<code>ERDL</code>、<code>ARM VRTXmc version 1.0</code>、<code>NetMon version</code>、<code>EZXBASE_G_00.58.B1I</code>、<code>r535c12_g_11.85.06r</code>，以及大量安全版本校验失败提示（见第 6 节）</td></tr>
+<tr><td><code>CG2</code><br>458 KB</td><td>裸镜像（重复填充结构）</td><td>—</td><td><b>flex / 定制数据区</b>。内含定制串 <code>GSZMCAUEIAPCNCMNSL003 - N.5.0.0.R.0.0.0.0…</code>，与被 rootfs 引用的 flex 位表同源</td></tr>
+<tr><td><code>CG3</code><br>159 KB</td><td>裸镜像，无 ASCII 字符串</td><td>—</td><td>压缩/加密块（无明文特征），疑为开机资源或安全数据；与 CG0 共用同一头部结构</td></tr>
+<tr><td><code>CG18</code><br>2 KB</td><td>裸镜像，X.509</td><td>—</td><td><b>安全启动证书集</b>：<code>CN=HAB CA25</code> / <code>CSF CA 25-18</code> / <code>APP 25-18-2 (SN=1558)</code></td></tr>
+<tr><td><code>CG31/32/33</code><br>128K/128K/1M</td><td>全 <code>0xFF</code></td><td>—</td><td>本包内为空占位（未写入）</td></tr>
+<tr><td><code>CG34</code><br>10 MB</td><td><b>cramfs@0</b></td><td><code>/usr/data_resource</code>（roflash2）</td><td><b>多媒体资源库</b>：2284 文件 / 16.2 MB 解包，2025 个 GIF、115 PNG、主题 <code>skin/</code>、图标 <code>iconres.ezx</code>(3.6 MB)、铃声、开机动画、预装 Qt 小应用</td></tr>
+<tr><td><code>CG35</code><br>6 MB</td><td><b>JFFS2</b></td><td><code>/ezx_user</code>（mtdblock8）</td><td><b>系统数据库分区</b>（出厂态）：<code>.check_db</code> 标记 + <code>sysDatabase/main.db</code>(168 KB) + 日志，仅 2 个文件，说明是空白出厂镜像</td></tr>
+<tr><td><code>CG36</code><br>8 MB</td><td><b>JFFS2</b></td><td><code>/ezxlocal</code>（mtdblock9）</td><td><b>用户数据分区</b>（出厂态）：<code>.check_user</code>/<code>.check</code> + <code>.preload</code>（8 个预装 J2ME 游戏，含 CallawayTour、BlockBreaker、RoboCop 等）+ <code>.system</code> + 16 个 <code>特殊数据2006_…=偏移-长度</code> 块（0x0002 0000–0x001E 0000，基带特殊数据/校准块备份）</td></tr>
+<tr><td><code>CG37</code><br>128 KB</td><td>本包全 <code>0xFF</code>，<b>但已解包出内容</strong></td><td><code>/usr/securesetup</code>（roflash4）</td><td><b>安全设置分区</b>：<code>.policy/</code> 三个域策略文本（设备域/服务控制/证书管理）、<code>cert/x509</code>+<code>cert/wtls</code> 17 个证书、<code>drm/</code>、<code>ezx_security.cfg</code>（flex 位 9 项）。注意：镜像本身为空白，目录内容来自另一份来源（见第 7 节说明）</td></tr>
+<tr><td><code>CG39</code><br>128 KB</td><td>本包全 <code>0xFF</code>，已解包 2 文件</td><td>开机 logo 区</td><td><code>Bootup Logo.gif</code>(27.8 KB)、<code>Locked Logo.gif</code>(894 B)——被锁定时显示的另一张 logo</td></tr>
+<tr><td><code>CG41</code><br>11.5 MB</td><td><b>cramfs@0</b></td><td><code>/usr/language</code>（roflash1）</td><td><b>语言包</b>：287 文件 / 15.4 MB，117 个 <code>.qm</code> 翻译、字体（AMCSL.TTF 1.8 MB）、输入法（手写 <code>hwr_mcrc_cn.dat</code>）、<code>vui/</code> 语音（<code>Template.dat</code> 3.6 MB）、<code>string/</code></td></tr>
+<tr><td><code>CG42</code><br>128 KB</td><td><b>cramfs@0</b></td><td><code>/usr/setup</code>（roflash3）</td><td><b>系统设置 + 设备管理树（运行时权威版）</b>：28 个 <code>ezx_*.cfg</code>、<code>connection/</code> 四个 APN 配置档（含 <strong>移动梦网/快讯/连接互联网/Java网络接入</strong>）、<code>drm/</code> 61 个 DRM 许可、DM 树全套（<code>root.mdf</code> 40 KB / <code>root.bmdf</code> / <code>fstab</code> / <code>root.wbxml</code> / <code>devdetail.wbxml</code> / <code>acl.txt</code>）</td></tr>
+<tr><td><code>CG43</code><br>27 MB</td><td><b>cramfs@0x1000</b></td><td><b>根文件系统</b></td><td><b>主 rootfs</b>：1296 文件 / 54.1 MB，362 个 ARM ELF，45 个 SYSqtapp 应用，含 <code>.backup</code> 修复工具集、<code>usr/SYStapi</code> 电话服务、<code>usr/SYSjava</code> J2ME、<code>usr/helix</code> RealPlayer 解码器</td></tr>
+<tr><td><code>RDL1</code><br>128 KB</td><td>裸镜像，X.509</td><td>—</td><td><b>安全启动证书（第二套）</b>：<code>CSF CA 25-28 (SN=1822)</code> / <code>APP 25-28-1 (SN=1823)</code></td></tr>
+<tr><td><code>RDL3</code><br>6.4 MB</td><td>裸镜像，ARM 分支表在 0</td><td>刷机引导</td><td><b>AP Bootloader / 刷机引导（RDL）</b>：<code>Motorola AP bootloader.</code>、<code>blob 2.0.5-pre2-Intel for barbados</code>、含完整的 <code>flash_erase_region()/flash_write_region()</code>、<code>Reflash caused by option 1&amp;2 short!</code> / <code>REC key!</code>，字符串 <code>Booting Non-XIP RAMOS Kernel!!!</code></td></tr>
+</table>
+
+<div class="note">
+<b>镜像与解包目录不一致的地方（重要）：</b><code>CG37 / CG39 / CG31 / CG32 / CG33</code> 的 <code>.smg</code> 在本包内<b>是全 0xFF 空白</b>，但 <code>CG37</code>、<code>CG39</code> 目录里却有内容；反过来 <code>CG43.smg</code> 的 cramfs 实际从 <b>0x1000</b> 开始（前 4 KB 为头）。说明这批目录是多次解包/拼接的产物，本包不保证自洽——做刷机或改机时务必以 <code>.smg</code> 或完整 monster pack 为准。
+</div>
+
+<h2>2. 启动链</h2>
+<div class="flow">
+  <div class="card"><h4>① 刷机/引导</h4><p><code>RDL3</code> (AP bootloader, barbados) → 校验 <code>CG18 / RDL1</code> 的 Motorola PKI 证书链</p></div>
+<div class="arrow">→</div>
+  <div class="card"><h4>② 基带</h4><p><code>CG1</code> 运行 VRTXmc 实时核，读 <code>CG2</code> flex 数据，PDS 含安全版本与 IMEI 写保护</p></div>
+<div class="arrow">→</div>
+  <div class="card"><h4>③ 内核/根系统</h4><p>cramfs：<code>CG43</code> rootfs + <code>CG34/CG41/CG42</code> 三块只读包（roflash1/2/3）</p></div>
+<div class="arrow">→</div>
+  <div class="card"><h4>④ 用户态</h4><p><code>rcS</code> → <code>rc2</code>（S06 时间 / S10 ACPolicy flexbit / S12 syslog / S45 tapisrv / S47 drmcheck / S50 apmd / S65 am+windowsserver / S66 db / S75 apr）</p></div>
+</div>
+
+<h3>启动流程里与安全直接相关的两段</h3>
+<pre><span class="c"># etc/init.d/rc —— 开机先做 flex 位与"工厂线"判定，命中就切到 runlevel 3（测试模式）</span>
+/usr/SYSqtapp/ap_tcmd/ch_tcmd_flexbit /usr/setup/ezx_flexbit.cfg
+TCMDENABLE=$?                      <span class="c">// 0=关, 1=开, 2=测试+AP日志全开</span>
+if [ $TCMDENABLE -eq 1 ] || [ $TCMDENABLE -eq 2 ]; then
+    /usr/SYSqtapp/ap_tcmd/ch_cable_flag
+    if [ $? -eq 1 ]; then runlevel=3; fi     <span class="c">// 插着"工厂线"→ 进入测试模式</span>
+fi
+
+<span class="c"># rc3.d/S12tcmd → reduce_script → start_reduce_tcmd：等 tapisrv/emud/apmd/soundmanager 就绪后起 tcmd</span>
+/usr/SYSqtapp/ap_tcmd/tcmd -u MotPst &     <span class="c">// AP 测试命令服务（工厂产线用）</span>
+/usr/SYSqtapp/ap_tcmd/ap_netmon &          <span class="c">// 网络监视</span>
+</pre>
+
+<h2>3. rootfs（CG43）结构盘点</h2>
+<table>
+<tr><th style="width:160px">路径</th><th style="width:74px">规模</th><th>内容</th></tr>
+<tr><td><code>/bin</code></td><td>36 个</td><td>busybox 式基础工具，外加 <b><code>fakelogin3</code></b>（伪装登录 shell）、<code>bash</code>/<code>ash</code></td></tr>
+<tr><td><code>/sbin</code></td><td>33 个</td><td><code>init</code>、<code>insmod/modprobe</code>、<code>hotplug</code>、<code>agetty</code>/<code>getty</code>、<code>sulogin</code>、网络与电源管理</td></tr>
+<tr><td><code>/usr/bin</code></td><td>30 个</td><td><b><code>chkflb</code>/<code>ata_chkflb</code></b>（flex 位检查）、<code>emud</code>、<code>tflashd</code>、<code>obexftpd</code>、<code>pppd</code>、<code>dnsproxy</code>、<code>db_daemon</code>、<code>aplog_switch</code>、<code>grab</code></td></tr>
+<tr><td><code>/usr/SYSqtapp</code></td><td>45 应用</td><td>见下表</td></tr>
+<tr><td><code>/usr/SYStapi</code></td><td>12 文件 711 KB</td><td><b>TAPI 电话服务</b>：<code>tapisrv</code>、<code>plogin</code>、<code>dsm</code>、<code>plmn.data</code>(17 KB) / <code>plmn_native.data</code>（PLMN 运营商表，中文运营商名）、<code>chk_flb</code></td></tr>
+<tr><td><code>/usr/SYSjava</code></td><td>2 文件 2.4 MB</td><td><b>J2ME</b>：<code>kvm</code>(2.39 MB) + <code>fastjar</code></td></tr>
+<tr><td><code>/usr/helix</code></td><td>30 个 .so</td><td>RealPlayer Helix 解码器全套（rm/rmvb/mp4/aac/amr/wma/sipr…）</td></tr>
+<tr><td><code>/usr/lib/ezx</code></td><td>194 个 .so</td><td>Qt/Embedded + EZX 应用框架（<code>libezxappbase</code> 1.6 MB、<code>libezxdm*</code>、<code>libwbxmlparser</code>…）</td></tr>
+<tr><td><code>/.backup</code></td><td>8 文件</td><td><b>救砖/恢复工具集</b>：<code>checkjffs2</code>、<code>dosfsck</code>、<code>mkdosfs</code>、<code>main.db</code>+日志、<code>masterclear_user.sh</code> / <code>masterreset_user.sh</code> / <code>restruct_user_*.sh</code>（重建 JFFS2 数据库分区）</td></tr>
+<tr><td><code>/usr/setup</code>（rootfs 内）</td><td>6 文件</td><td>DM 树的<b>工厂模板</b>（435 URI），运行时被 CG42 覆盖 → 见第 5 节版本差异</td></tr>
+<tr><td><code>/usr/securesetup</code>、<code>/ezxlocal</code>、<code>/ezx_user</code>、<code>/ram</code>、<code>/mmc</code></td><td>空挂载点</td><td>由 <code>mountfs.sh</code> 在启动时挂 roflash4 / mtdblock9 / mtdblock8 / ramfs / mmc</td></tr>
+</table>
+
+<h3>45 个 Qt 应用（<code>/usr/SYSqtapp</code>）</h3>
+<p><code>addressbook · alarmclock · am(应用管理器) · amts(测试代理) · ap_tcmd(工厂测试命令) · bluetooth · browser · calculator · calendar · camera · certificates · cmsec · dict · dm(设备管理) · dmfota(FOTA 控制) · drm · dynamicidle(动态待机/资讯) · email · flash_svg · fmradio · funlight · inetsetup · mediaeditor · mediaplayer · messaging(1.8 MB) · midi · modem · motosync · mtc · mystuff · notepad · opera(3.4 MB) · phone(含 phonelock) · printmgr · provision · security(scui/sc_server) · setup · sound · systemsetup · tasks · tools · voicenote · vui · windowsserver · worldclock</code></p>
+<p>其中 <code>browser / certificates / cmsec / dict / flash_svg / funlight / midi / provision / SYSappconfig / SYSaudio / SYSvideo / SYSmusic</code> 为<b>空目录</b>（功能被其它应用吸收或本版本裁掉）。</p>
+
+<h2>4. 权限与安全域模型（EZX ACPolicy）</h2>
+<div class="box">
+<div class="kv">
+  <b>文件</b><span><code>etc/acpolicy.cfg</code>（二进制）→ 定义域：<code>kernel_pt / preload_pt / login_pt / drm_pt / telnet_pt / shell_pt / am_pt / carrier_pt / trusted_pt / untrusted_pt</code>，以及 <code>policy_rt / need_protected_rt / drm_rt / drm_socket_rt</code>
+  <b>受保护路径</b><span><code>/usr/*/bin/* /sbin/* /etc/* /.backup/*</code>、<code>/usr/SYSqtapp/drm/drmapp*</code>、<code>/usr/setup/*</code>、<code>/usr/securesetup/*</code>、<code>/usr/lib/ezx/*</code>、<code>/ezxlocal/download/appwrite/*</code> 等
+  <b>允许的 shell</b><span><code>/bin/fakelogin3</code>、<code>/usr/sbin/in.telnetd</code>、<code>/bin/bash</code>、<code>/bin/sh</code>、<code>/bin/ash</code>、<code>/usr/SYSqtapp/am/am*</code>、<code>/usr/SYSqtapp/phone/*</code>、<code>/etc/ac_getflexbit</code>
+  <b>服务能力矩阵</b><span><code>usr/securesetup/.policy/_service_ctl.txt</code> 按域授权 TAPI 能力：<code>untrusted</code> 只能接电话/读少量数据；<code>operator</code>、<code>manufacturer</code>、<code>third party</code> 全量（拨号、GPRS/CSD、短信、联系人、日历、邮件全读写）
+  <b>证书域</b><span><code>_devdomain.txt</code>：<code>MotorolaE2E</code>(J2ME Root CA)、<code>DOMAIN.159-1</code>(Trusted 3rd Party)、<code>DOMAIN.160-1</code>(Manufacturer)、<code>DOMAIN.161-1</code>(Operator)；<code>cert/</code> 下 17 个 .cer（x509 + wtls）
+</div>
+</div>
+
+<h2>5. 运营商定制面（中国移动）</h2>
+<table>
+<tr><th style="width:170px">项</th><th>实际取值</th><th style="width:250px">含义</th></tr>
+<tr><td><code>ezx_connection.cfg</code></td><td>默认 <code>移动梦网</code>；APN：<code>cmnet</code>、<code>cmwap</code>；代理 <code>10.0.0.172:80</code>；拨号 <code>17266 / wap</code></td><td>CMCC 四条接入档案（移动梦网/快讯/连接互联网/Java网络接入）</td></tr>
+<tr><td><b>运营商锁标志</b></td><td><code>ConnectOperatorLocked</code>：<b>移动梦网=1、快讯=1</strong>，<strong>连接互联网=0、Java网络接入=0</b><br><code>wapOperatorLocked=0</code>、<code>wapUserLocked=0</code>、<code>BrwLock / BrwWebAccessLock / BrwShortcutsLock / BrwWebSessionLock = 0</code></td><td>只有 CMCC 主入口被钉死，浏览器与"连接互联网"档位不锁 → 与包名 <b>Nolock</b> 一致：可换其它 SIM 上网</td></tr>
+<tr><td><code>ezx_flexbit.cfg</code></td><td>12 个 32 位 flex 字（<code>3355695040 / 443611376 / 2178351495 …</code>）</td><td>整机功能开关位（含 TCMD 工厂位、ACPolicy 位），由 <code>chkflb/ch_tcmd_flexbit/ch_cable_flag</code> 读取</td></tr>
+<tr><td><code>ezx_provision.cfg</code></td><td><code>activationKey = 5481907133</code>, <code>capacity = 3</code>, <code>wipe = 0</code></td><td>运营商激活/开卡参数</td></tr>
+<tr><td><code>ezx_browser.cfg</code> / <code>ezx_opera.cfg</code></td><td>Opera 书签含 <code>monternet.com</code> 的铃声/壁纸/彩信相册入口、<code>Y!</code> 门户、CMCC 服务页</td><td>CMCC 门户预置</td></tr>
+<tr><td>DM 树（CG42 运行时版）</td><td>428 URI；<b>新增 <code>Ext/Conf/PMF/Agents/Registration</code></b>（ServerNumber/ServerPort/MNC/RegIMSI/RegStatus）与 <b><code>Ext/Conf/DVBH</code></b>（Enable/Frequency）</td><td><b>运营商服务器注册/激活</b> + <b>手机电视（DVB-H/CMMB）</b>；这两支只在发行版里，工厂模板没有</td></tr>
+<tr><td>两份 DM 树差异</td><td>rootfs <code>usr/setup</code>=435 URI（<code>DynamicURL/InvNet</code> 逐个具名），CG42=428 URI（<code>DynamicURL/InvNet/*/*</code> 通配 + registration + DVBH）</td><td>CG42 是 <b>CMCC 实际发行版</b>，rootfs 内是<b>通用工厂模板</b>；运行时以 CG42 为准</td></tr>
+</table>
+
+<h2>6. 安全评估</h2>
+
+<h3>6.1 本地 shell 入口（高）</h3>
+<div class="box bad">
+<div class="kv">
+  <b>root 账号</b><span><code>etc/passwd</code> 首行：<code>root::0:0:root:/root:/bin/bash</code> —— <b>密码为空</b>
+  <b>telnet</b><span><code>etc/inetd.conf</code> 中 <code>telnet stream tcp nowait root /usr/sbin/tcpd in.telnetd</code>、<code>ftp</code> 同样开启；<b>但 <code>rc2.d/rc3.d</code> 里没有 S20inetd，因此默认开机并不启动</b></span>
+  <b>伪装登录</b><span><code>/bin/fakelogin3</code> 被 ACPolicy <code>login_pt</code> 白名单放行，常用于绕过正常登录校验的调试入口
+  <b>结论</b><span>默认开机外壳不暴露网络 shell；一旦在设备上拿到任意 root 执行机会（工厂 tcmd、USB、串口、或 <code>inetd</code> 被手工起）即获得 <b>免密 root bash</b>
+</div>
+</div>
+
+<h3>6.2 工厂/测试模式（中高）</h3>
+<p><code>ch_tcmd_flexbit</code> 读 <code>/usr/setup/ezx_flexbit.cfg</code> 的 TCMD 位 + <code>ch_cable_flag</code> 检测"工厂线"，两者任一命中即切 runlevel 3：起 <code>tcmd -u MotPst</code>（AP 测试命令服务）与 <code>ap_netmon</code>，并把 <code>alert_files.mid.gz</code> 解到 <code>/tmp</code>。测试命令服务是产线用的命令行通道，也是改机/取证最常见的入口。</p>
+
+<h3>6.3 基带固化的防降级保护（设计如此，非漏洞）</h3>
+<p><code>CG1</code> 内明确提示：<code>Downgraded phone application security version</code>、<code>Downgraded flash bootloader security version</code>、<code>Invalid Security Version - IMEI register programed &amp; locked</code>、<code>Invalid Software Reflash - Prod Type Mismatch</code>。<b>含义：安全版本号单调递增 + IMEI 一旦写锁不可重写 + 产品型号不匹配拒绝刷写</b>——这解释了为什么"整包互刷"会被基带层拒绝。</p>
+
+<h3>6.4 远程管理面（DM/OTA）</h3>
+<p>运行时 DM 树（CG42）共 428 个 URI，其中 <b>21 个节点可被服务器直接 Exec</b>、<b>4 条完整刷写链路</b>（<code>Ext/AP|BP/{FlexUpdate,RootFileSystemUpdate,FirmwareUpdate}</code> 各 12 节点，支持 <code>PkgURL</code> 下载后 <code>DownloadAndUpdate</code> 原地刷写，或 <code>Update/PkgData</code> 直接灌二进制）；可读 <code>Ext/Personal/{IMSI,PhNum,CarId,CarName}</code>、<code>Ext/Conf/WLAN/PASSWORD</code>、<code>SyncML/DMAcc/{ServerPW,ClientPW}</code>。ACL <code>acl.txt</code> 对通配主体 <code>*</code> 全放行。详见上一份《EZX OMA-DM 设备管理树》报告。</p>
+
+<h3>6.5 其它观察</h3>
+<ul>
+  <li><code>/usr/SYSqtapp/dmfota</code> 有 <code>controller</code> 与 <code>controller_flex</code> 两套 FOTA 控制器，<code>S65am.sh</code> 用 <code>/ezxlocal/.system/fota_config.*</code>、<code>flex_config.*</code> 标记文件决定走哪条升级路径（支持 USB 刷机 <code>usb-ipc.o</code> 与网络 FOTA）。</li>
+  <li><code>ezx_security.cfg</code>（CG37）里 9 个 flex 字只开了 bit5=0x20000000、bit7=0x200，其余为 0，说明安全功能集是收窄配置。</li>
+  <li><code>phonelock</code> 是<b>用户手机锁</b>（本地 4 位以上解锁码，<code>/EZX/PHONE/PHONE_LOCK</code>），与 SIM/网络锁无关。</li>
+  <li>DRM：CG42 带 61 个成对许可（<code>drm/</code> 下 <code>10929…</code> 文件名即时间戳+序号，每个 288 字节），CG37 也有 <code>drm/</code>。</li>
+</ul>
+
+<h2>7. 结论</h2>
+<ul>
+  <li><b>这是一个完整的 EZX 平台"整包 monster pack 拆解"</b>：RDL（刷机引导）+ 基带/PDS（CG1/CG2）+ 安全证书（CG18/RDL1）+ 四个只读 cramfs（rootfs/资源/语言/设置）+ 两个 JFFS2 数据分区。</li>
+  <li><b>定制方向清晰</b>：CMCC 的 APN/门户/梦网书签 + 手机电视(DVBH) + 运营商注册(PMF Registration)，而"<b>Nolock</b>"落在 <code>ConnectOperatorLocked</code> 只锁两条主档、浏览器与"连接互联网"不锁。</li>
+  <li><b>默认攻击面较小但不为零</b>：inetd/telnet 配置齐全但默认不自启；空密码 root + <code>fakelogin3</code> + 工厂 <code>tcmd</code> 通道构成"一旦本地可达即完全控制"的组合；防降级与 IMEI 写保护在基带层，别指望用软改绕过。</li>
+  <li><b>改机建议（如需）</b>：动 <code>/usr/setup</code> 不如动 CG42（运行时权威）；改 flex 位前先用 <code>chkflb</code> 读出原值备份；<code>.backup</code> 里的 <code>masterclear_user.sh</code> 会重建两个 JFFS2 分区，测试前先备份 <code>ezxlocal/ezx_user</code>。</li>
+  <li><b>数据自洽性风险</b>：本包 <code>CG31/32/33/37/39</code> 镜像为空白却存在解包目录，说明素材是多来源拼接。真要刷机请使用原始怪物包，不要用这些目录回打包。</li>
+</ul>
+
+<div class="foot">
+产物清单：本报告 · <code>固件文件清单.csv</code>（4056 行，分区/路径/大小/类型）· <code>分区盘点.json</code>（各分区文件数、扩展名分布、最大文件）· <code>fw_inventory.py</code> / <code>fw_rootfs.py</code> / <code>fw_csv.py</code>（可复现脚本）· <code>dm_setup_*</code>（DM 树解码与统计）。
+未闭合项：① CG3 为压缩/加密块，未解出内容；② CG2 的 458 KB 重复填充结构未完全解析（疑为 flex/PDS 分块镜像）；③ CG37/CG39 目录内容的原始来源未确定；④ <code>acpolicy.cfg</code> 为私有二进制格式，域→路径映射为按字符串顺序推断。
+</div>
+
+</body>
+</html>

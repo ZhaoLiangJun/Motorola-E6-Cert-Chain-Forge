@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E6CertChainForge 使用说明 · v1.8</title>
+<style>
+:root{
+  --ink:#0f172a; --ink2:#334155; --dim:#64748b;
+  --sky900:#0c4a6e; --sky700:#0369a1; --sky500:#0ea5e9;
+  --sky100:#e0f2fe; --sky50:#f0f9ff; --line:#cfe9f6;
+  --bad:#b91c1c; --ok:#0f766e; --warn:#92400e;
+}
+*{box-sizing:border-box}
+body{
+  margin:0; background:#f7fbfe; color:var(--ink);
+  font:15px/1.75 "Segoe UI","Microsoft YaHei",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px 80px}
+code,pre,.mono{font-family:Consolas,"Cascadia Mono","SF Mono",monospace}
+
+header{
+  background:linear-gradient(135deg,#0b3f5e 0%,#0369a1 62%,#0ea5e9 100%);
+  color:#fff; padding:44px 0 38px; margin-bottom:36px;
+  border-bottom:3px solid var(--sky500);
+}
+header .wrap{padding-bottom:0}
+header h1{margin:0;font-size:31px;letter-spacing:.5px;font-weight:650}
+header .sub{margin-top:10px;color:#d8f1fd;font-size:15px;max-width:760px}
+header .meta{margin-top:18px;display:flex;gap:10px;flex-wrap:wrap}
+header .meta span{
+  background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.28);
+  border-radius:3px; padding:3px 10px; font-size:12.5px; color:#eaf8ff;
+}
+
+section{margin-bottom:40px}
+h2{
+  font-size:19px;margin:0 0 14px;padding-left:12px;
+  border-left:4px solid var(--sky500);color:var(--sky900);font-weight:650;
+}
+h3{font-size:15.5px;margin:22px 0 8px;color:var(--sky700);font-weight:600}
+p{margin:0 0 12px;max-width:82ch}
+ul,ol{margin:0 0 14px;padding-left:22px;max-width:82ch}
+li{margin-bottom:6px}
+strong{color:var(--sky900)}
+a{color:var(--sky700)}
+
+table{
+  width:100%;border-collapse:collapse;margin:12px 0 18px;
+  background:#fff;border:1px solid var(--line);font-size:13.5px;
+}
+th{
+  background:var(--sky100);color:var(--sky900);text-align:left;
+  padding:9px 11px;font-weight:600;border-bottom:1px solid var(--line);
+}
+td{padding:8px 11px;border-bottom:1px solid #eaf6fd;vertical-align:top;color:var(--ink2)}
+td.mono,th.mono{font-family:Consolas,monospace;font-size:12.5px}
+tr:last-child td{border-bottom:none}
+.tight td,.tight th{padding:6px 9px}
+
+.note{
+  background:var(--sky50);border:1px solid var(--line);border-left:4px solid var(--sky500);
+  padding:12px 15px;margin:14px 0;font-size:14px;color:var(--ink2);
+}
+.note.warn{background:#fef8ec;border-color:#f3e3bd;border-left-color:var(--warn)}
+.note.bad{background:#fdf2f2;border-color:#f4d4d4;border-left-color:var(--bad)}
+.note .k{color:var(--sky900);font-weight:600}
+
+.flow{
+  background:#fff;border:1px solid var(--line);padding:16px 18px;margin:14px 0;
+  font-family:Consolas,monospace;font-size:12.8px;line-height:1.95;color:var(--ink2);
+  white-space:pre;overflow-x:auto;
+}
+
+figure{margin:16px 0 22px}
+figure img{width:100%;border:1px solid var(--line);border-radius:3px;display:block}
+figcaption{font-size:12.5px;color:var(--dim);margin-top:7px}
+
+.pill{
+  display:inline-block;font-size:12px;padding:2px 8px;border-radius:3px;
+  background:var(--sky100);color:var(--sky700);border:1px solid var(--line);
+}
+.pill.ok{background:#e7f6f3;color:var(--ok);border-color:#c3e6df}
+.pill.bad{background:#fdecec;color:var(--bad);border-color:#f3cfcf}
+
+footer{
+  border-top:1px solid var(--line);margin-top:44px;padding-top:18px;
+  font-size:12.5px;color:var(--dim);
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <h1>E6CertChainForge · 使用说明</h1>
+    <div class="sub">
+      Windows 端的 E6（EZX / Moto mpkg）证书链锻造器。按官方字段与命名规则生成域根 + 签名证书，
+      产出可直接替换进固件的 <code>_certmgt_domain.txt</code>，并能在真实 mpkg 上重签验证。
+      v1.3 还能新建 <code>.desktop</code> 桌面项，并直连真机（telnet 只读）核对系统的安全配置。
+    </div>
+    <div class="meta">
+      <span>v1.8</span>
+      <span>EXE 17 935 750 B</span>
+      <span>11 个页签 / 四组</span>
+      <span>Python 3.15.2 · cryptography 50.0.2 · Tk 9.0</span>
+      <span>目标固件 R535C12_G_11.85.06R</span>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+<section>
+<h2>一、先决条件：这版固件其实不验签</h2>
+<p>
+  能不能用这套证书链去“通过安装校验”，取决于固件里 <code>AM_QtPackageManager::install</code>
+  首部读到的 flex 位 <code>0xA2</code>。本版 Nolock 固件该位为 <strong>0</strong>，
+  <code>beq</code> 直接返回成功，整段验签被跳过。
+  <strong>结论：只装自制包，不需要任何证书。</strong>
+</p>
+<p>
+  证书链的意义在于另外两件事：把包伪装成“官方签名包”（以免将来遇到 0xA2=1 的固件），
+  以及在替换设备信任根之后，让 <code>verifyPath</code> 这条真链校验也走通。
+</p>
+<div class="flow">install  ──读 flex 0xA2──►  beq 0x42319760 ──► return 成功（本版走这条）
+                                     │
+verifySecurityByInstall (libezxam)
+   └ verifySecurity → parseSignedFile → CM_SEC_VerifyFileSignatureByPathGetAllow
+        └ Suite::initiate → verifyCertificate → verifyPath
+             判据：域根必须非自签（iss≠sub）；leaf 由域根公钥验通即通过</div>
+<div class="note">
+  <span class="k">只读信任源唯一：</span><code>/usr/securesetup/.policy/_certmgt_domain.txt</code>（CG37 分区，type 0）。
+  可写区那份 <code>cmsec/._policy.txt</code> 只在 <code>isDeviceDomainChanged()==1</code> 时参与 HMAC 检查，
+  而本机出厂态没有 <code>._policy.txt</code>，该判断恒为 1 → <code>initiate</code> 早退 → HMAC 整段不执行。
+  所以<strong>换根只需改这一个文件</strong>。
+</div>
+</section>
+
+<section>
+<h2>二、界面：十一个页签，按工作流分组</h2>
+<figure>
+  <img src="assets/ui-main.png" alt="主界面：① 生成链">
+  <figcaption>① 生成链：左侧参数，中间结果表，底部结构自检。页签按“造链 → 部署 → 验证 → 参考”四组排列。</figcaption>
+</figure>
+
+<table>
+<tr><th style="width:118px">页签</th><th>作用</th><th style="width:212px">关键控件</th></tr>
+<tr><td>① 生成链</td><td>按域号生成域根 + 签名证书两把 RSA 2048 密钥与两张证书；输出 PEM/DER、私钥、策略、结构自检</td><td>域号 / RSA 位数 / 序列号 / 有效期两档 / 输出目录 / 生成 / 导出策略 / 查看密钥参数</td></tr>
+<tr><td>② 自定义</td><td>层数 2~4 的任意链：第 0 层自签根、中间层 CA（带 pathLen）、末层终端；逐层 CN、EKU、Netscape 位、O/OU/C/ST/L 全可改，生成后逐层验签</td><td>层数 / 位数 / 序列号起点 / 末层 EKU / 各层 CN / 生成 / 导出 / 载入为当前链</td></tr>
+<tr><td>③ 复刻</td><td>给一张模板证书，按它的字段与扩展重造一张：换新公钥、SKI 重算、AKI 改指新签发者、其余扩展原文照抄，逐条列出照抄 / 替换项</td><td>模板来源 / 新密钥 / 签发方式 / 序列号 / 有效期 / 复刻 / 导出</td></tr>
+<tr><td>④ 签名校验</td><td>两件事装在一页：卡一<strong>重签 mpkg</strong>（证书/私钥默认取 ① 的 leaf）；卡二<strong>校验</strong> mpkg 或 desktop，留空域根只验自洽，指定域根额外验签发关系</td><td>卡一：包路径 / 证书 / 私钥 / 重签 / 复制键值；卡二：待验文件 / 域根（可留空） / 开始校验</td></tr>
+<tr><td>⑤ 桌面项</td><td><strong>桌面注册文件的唯一入口</strong>：上面是字段表单（可套三套原厂模板、可载入已有 .desktop 反填），下面是可编辑文本框——生成的内容直接落到这里，改完再存</td><td>14 个字段 / 模板下拉 / 载入已有… / 校验字段 / 分隔符 / 签名对象程序 / 生成预览 · 生成并保存 · 生成+注入签名 · 保存下面的文本</td></tr>
+<tr><td>⑥ 注册登记</td><td>让应用真的出现在桌面：生成 <code>SysRegistry</code> 段 + <code>SysMenuTree</code> 的 Items 项 + <code>SysMime</code> 段（可选），可直接追加到 am 的三个注册表</td><td>应用 ID（生成新 ID / 取 ⑤ 的 ID） / 显示名 / 分类 / Directory / Exec / 图标 / MIME / 生成三份片段 / 保存到输出目录</td></tr>
+<tr><td>⑦ 策略</td><td>载入 <code>_certmgt_domain.txt</code> 原件，把 DOMAIN 段的 <code>rootcert</code> 换成本工具生成的域根，其余条目原样保留</td><td>载入 / 替换 / 保存 / 另存</td></tr>
+<tr><td>⑧ 密钥详情</td><td>证书全字段（Subject/Issuer/序列号/有效期/扩展/指纹/公钥 N+E）与密钥全参数（P、Q、N、E、D、DP、DQ、QINV）；进制可切十六进制 / 十进制 / 两者</td><td>来源下拉 / 读取 / 导出参数 / 复制全部 / 进制 / 选文件…</td></tr>
+<tr><td>⑨ 日志</td><td>运行日志与机制说明（每条结论对应的地址与判据）</td><td>清空 / 保存</td></tr>
+<tr><td>⑩ 官方对照</td><td>内置两张官方原版证书（固件域根、应用包签名证书），逐字段展示；与本工具当前链做逐项对照，差异行标红</td><td>单选固件域根 / 应用签名证书 / 导出官方 DER / 重新比对</td></tr>
+<tr><td>⑪ 设备探针</td><td><strong>只读</strong>连真机（telnet 23 端口）采 10 项：版本、cmdline、挂载、域策略清单、出厂域表、本机域表、FLEX 表、证书库、全盘 .desktop、df</td><td>地址 / 端口 / 用户 / 密码 / 连接并采集 / 保存报告…</td></tr>
+</table>
+
+<p>菜单栏：<strong>文件</strong>（打开输出目录 / 退出）、<strong>帮助</strong>（使用帮助 / 关于）。顶部右侧两个按钮与菜单等价。</p>
+
+<div class="note">
+  <span class="k">这一版同时修掉了两处“看不见”。</span>
+  一是深色按钮上的白字对比度不足（“使用帮助 / 关于”在浅蓝底上原本只有 2.77 的相对亮度比），
+  按钮底色统一压到 <code>#0369a1</code>、悬停 <code>#0c4a6e</code>，副文本色从 <code>#64748b</code> 加深到 <code>#475569</code>；
+  用 <code>diagnose_font.py</code> 遍历全部 tk 控件重算相对亮度比，当前<strong>低对比控件 0 个</strong>。
+  二是 11 个页签在 1196 px 宽下标签被硬切成“④ 签名 / 打”，把标签缩到 3~6 字、内边距收到 <code>(12,7)</code>，
+  现在 11 个标签全部完整可见。
+</div>
+
+<figure>
+  <img src="assets/ui-official.png" alt="⑩ 官方对照页">
+  <figcaption>⑩ 官方对照：上为所选证书的完整字段，下为逐项比对，“一致”列为否即标红。</figcaption>
+</figure>
+</section>
+
+<section>
+<h2>三、v1.1 的四项能力</h2>
+
+<h3>1. 内置两张官方原版证书</h3>
+<p>
+  两张证书不是外挂文件，而是以 DER 字节直接内嵌在 EXE 里（来源就是你提供的那两个 <code>.cer</code>），
+  所以换台机器也能对照。尺寸与指纹是判真伪的锚点：
+</p>
+<table class="tight">
+<tr><th>对象</th><th>主体</th><th>DER</th><th>SHA1 指纹</th></tr>
+<tr><td>固件域根</td><td class="mono">DOMAIN.162-1</td><td>943 B</td><td class="mono">797788B83256E10D327039B95355752E377AFE5D</td></tr>
+<tr><td>应用签名证书</td><td class="mono">Signing Key 162-1-1</td><td>1029 B</td><td class="mono">见程序内（随所选证书显示）</td></tr>
+</table>
+<p>本工具生成的链与官方对照，稳定的差异只有三类（都是必然差异，不是缺陷）：</p>
+<ul>
+  <li><strong>有效期止</strong>：官方 2020-12-14 已过期，本工具默认延到 2049-12-31（UTCTime 上限）。</li>
+  <li><strong>指纹</strong>：公私钥不同，哈希必然不同。</li>
+  <li><strong>扩展[1]</strong>：<code>AuthorityKeyIdentifier</code> / SKI 的取值随公钥派生。</li>
+</ul>
+<p>其余字段（长度、Subject/Issuer 结构、序列号、扩展顺序、KU/BC/Netscape 位串、签名算法 OID）逐字节同构。</p>
+
+<h3>2. 查看官方公钥详情（N、E）</h3>
+<p>
+  ⑧ 页把“来源”切到 <strong>官方·固件域根</strong> 或 <strong>官方·签名证书</strong>，点“读取”，
+  右栏给的就是官方的 N（512 个十六进制位，即 2048 bit）与 E=65537。
+  公钥能给出的全部内容就是 N 与 E，<strong>没有 P/Q/D</strong>——那些只存在于私钥。
+</p>
+
+<h3>3. 使用帮助 / 关于</h3>
+<p>顶部“使用帮助”给七步操作流程与两条落地路径；“关于”给版本、功能清单、技术要点与依据。</p>
+
+<h3>4. 查看生成密钥的完整参数</h3>
+<figure>
+  <img src="assets/ui-keys.png" alt="证书 / 密钥详情页">
+  <figcaption>⑧ 密钥详情：左栏证书字段，右栏密钥参数（私钥才有 P/Q/D）。</figcaption>
+</figure>
+<p>
+  生成链之后，来源选 <strong>当前链·签名证书</strong>（或“域根”，或本地 PEM/DER 私钥文件），
+  右栏输出 P、Q、N、E、D、DP、DQ、QINV，并在末尾做三行一致性自检：
+</p>
+<div class="flow">P×Q == N                 : True
+QINV×Q mod P == 1        : True
+(D×E) mod lcm(P-1,Q-1)   : True</div>
+<div class="note warn">
+  第三条写的是 <span class="k">lcm</span> 不是 φ(n)。cryptography 给出的 d 是 mod lcm(p-1,q-1) 的逆，
+  用 φ 去验会得到 False——这不是密钥错，是检查公式错。
+</div>
+</section>
+
+<section>
+<h2>四、v1.2 新增的五项能力</h2>
+
+<h3>1. 程序图标</h3>
+<p>
+  <code>app.ico</code> 里含七档尺寸（256 / 128 / 64 / 48 / 32 / 24 / 16），打包时用
+  <code>--icon</code> 写进 EXE 资源段，资源管理器里显示的就是它；窗口标题栏图标另走
+  <code>icon_data.py</code> 内嵌的 64px PNG（<code>PhotoImage(data=...)</code> + <code>iconphoto</code>），
+  所以 EXE 拷到任何机器都不依赖外部图标文件。
+</p>
+
+<h3>2. 自定义证书链</h3>
+<p>
+  ① 页生成的是“HAB CA → 域根 → 签名证书”这一种固定结构，② 页不限定结构：
+  层数 2~4，第 0 层强制自签（<code>BasicConstraints CA=True, critical</code> + <code>pathLen</code>），
+  中间层为 CA，末层是终端证书（<code>CA=False</code>，扩展里不写 BOOLEAN FALSE——DER 里 DEFAULT 值不能显式编码，
+  写了 cryptography 直接 <code>ParseError</code>）。
+</p>
+<p>生成后结果区给的是逐层实证，不是“大概应该没问题”：</p>
+<div class="flow">[0] Custom Root CA            自签 · CA=True pathLen=2 · 序列号 0x06A5
+    └ 域名/签发者/SKI/AKI 逐项检查 · 签名校验通过
+[1] Custom Intermediate CA     由 [0] 签发 · CA=True · 签名校验通过
+[2] Custom Signing Cert        由 [1] 签发 · CA=False · EKU codeSigning · 签名校验通过</div>
+<p>
+  「载入为当前链」把这条链顶到 ⑧ 页的“当前链”来源和 ⑦ 页的校验对象上，不用重开程序。
+</p>
+
+<h3>3. 证书复刻</h3>
+<p>“复刻”在这里是<strong>按字段重造</strong>，不是复制密钥：</p>
+<ul>
+  <li>Subject / Issuer 的每个 RDN（含 ASN.1 字符串类型：PrintableString 与 UTF8String 不混用）照抄模板；</li>
+  <li>公钥换成新密钥，<code>SubjectKeyIdentifier</code> 按新公钥重算；</li>
+  <li><code>AuthorityKeyIdentifier</code> 指向新的签发者（自签时指向自己）；</li>
+  <li>其余扩展（KU / EKU / Netscape / BC）取原扩展 DER 原文照抄，不重新解释。</li>
+</ul>
+<p>
+  模板本身自签（iss≠sub 不成立）→ 复刻后仍自签；模板非自签（例如固件域根，issuer 是 HAB CA 162）
+  → 若选自签，会丢掉原 issuer；要让链验得过，选「由当前链域根签发」并先在 ① 建链。
+  序列号与有效期可照抄或重设（照抄 0x06A5 便于与官方逐项比对）。
+</p>
+<div class="note">
+  结果区末尾给的是差异清单：新旧 DER 长度、公钥位数、扩展数量、以及“照抄 / 替换”的每一条，
+  没有给出结论的项一律按未验证处理。
+</div>
+
+<h3>4. 桌面注册文件</h3>
+<figure>
+  <img src="assets/ui-desktop-entry.png" alt="⑤ 桌面注册文件页">
+  <figcaption>⑤ 桌面项：默认载入的就是 MScreen / 信安易卫士 那份原文件。</figcaption>
+</figure>
+<p>编辑区默认内容（与设备上那份逐字一致；两个 Base64 键在程序里是完整值，此处省略中段）：</p>
+<div class="flow">[Desktop Entry]
+BigIcon=b.png
+Comment=MScreen
+Exec=MCleaner
+Icon=s.png
+Name=信安易卫士
+OsVersion=1
+Shared=1
+Group=1
+Daemon=1
+Vendor=Beijing Mobile Security Technology Co., Ltd.
+EzXApp-Exec-RSA-SHA1=Wm6nnZ9LKUuLtCYe855s/…（344 字符，256 B RSA 签名）
+EzXApp-Certificate-1-1=MIIEATCCAumgAwIBAgICBqYw…（1372 字符，即 162-1-1 证书 1029 B）</div>
+<div class="note">
+  <span class="k">这两个键是原包自带的示例值。</span>
+  本工具已实测确认它们与 <code>Exec=MCleaner</code> 匹配：用证书里的公钥验
+  <code>Signed_Mscreen_E6_1.2.mpkg</code> 内的 MCleaner（223 712 B，SHA1
+  <code class="mono">34ed0ad4902ea07c33a3b88d221a0055dee95b2f</code>）通过。
+  <strong>一旦把 Exec 换成别的程序，这两个值必须重签</strong>，否则设备侧验签失败。
+</div>
+<p>「校验字段」查的是这几类：缺 <code>[Desktop Entry]</code> 段头、键重复、缺 <code>Type</code>、
+<code>Exec</code> / <code>Name</code> 为空、<code>AppID</code> 不是 <code>{uuid}</code> 形式、键名不在已知集合里。
+其中“未写 <code>Type</code>”归为提示——原厂 MScreen 桌面项本来就没有 Type，照样能显示。</p>
+<p>「FileMgr 模板」按钮切回 v1.1 那套字段（含 <code>AppID = {9faafa35-0688-4529-8310-04f215cb2d0c}</code>），
+两套都留着，按目标包选。</p>
+<p>
+  「签名并注入两个专有键」拿当前链的签名证书与私钥，对 Exec 指向的那个程序文件算
+  SHA1 + PKCS#1 v1.5 签名，<strong>覆盖写入</strong> <code>EzXApp-Exec-RSA-SHA1</code>（256 B 签名）与
+  <code>EzXApp-Certificate-1-1</code>（证书 Base64，1372 字符），签名对象只有那一个可执行文件。
+</p>
+
+<h3>5. 进制切换与下拉自动读取</h3>
+<figure>
+  <img src="assets/ui-keys-dec.png" alt="⑧ 页十进制模式">
+  <figcaption>⑧ 页：进制切到「十六进制 + 十进制」，右栏同时给两种写法，十进制按 64 字符折行。</figcaption>
+</figure>
+<p>
+  N / D 这类 2048 bit 数写十六进制是 512 位、写十进制是 617 位，两种视角都要时才都看。
+  「进制」下拉三档：十六进制 / 十进制 / 十六进制 + 十进制，切换即刻重排，不必点“读取”。
+  「来源」下拉选中任何一项（当前链的三张、两张官方样板、本地文件）也会立即读取，
+  不必再按“读取”按钮——按钮留着只是给键盘操作习惯用。
+</p>
+</section>
+
+<section>
+<h2>五、v1.3 新增：新建 .desktop 与真机探针</h2>
+
+<h3>1. ④ 页变成两张卡片</h3>
+<figure>
+  <img src="assets/ui-sign-pack.png" alt="④ 签名打包页">
+  <figcaption>④ 签名打包：卡一重签已有包；卡二新建 .desktop，14 个字段 3 列 5 行紧凑排布。</figcaption>
+</figure>
+<p>
+  卡一“重签已有的 mpkg / desktop”就是原来的重签逻辑，按钮补成三个更直白的名字：
+  「重签 mpkg（输出新包）」「给已有 desktop 注入签名」「复制证书键值」。
+  卡二“新建 .desktop”是从零造一个桌面项，不依赖任何已有文件。
+</p>
+<p>
+  默认字段直接取真机 <code>/mmc/mmca1/.system/QTDownLoad/IDE/IDE.desktop</code> 的实测值
+  （2041 B 那份，<code>Key = value</code> 带空格风格）：
+</p>
+<div class="flow">文件名      IDE.desktop            显示名 Name   IDE
+注释 Comment  IDE For E6/A1200       小图标 Icon   IDE-sm.png
+程序 Exec     IDE                    大图标 BigIcon IDE-big.png
+厂商 Vendor   移动天使/梦中蝶舞       类型 Type     Application
+系统版本      1.0.0                  域 Domain     （空）
+区域 Region   prc                    Daemon 0/1   0
+目录 Directory（空）                 签名对象程序  选 Exec 指向的那个可执行</div>
+<p>两个按钮的差别：</p>
+<ul>
+  <li><strong>生成并保存 .desktop</strong>：只写字段，文件里不带两个 <code>EzXApp-</code> 键；未签名的桌面项在多数机器上照样能显示。</li>
+  <li><strong>生成 + 注入签名</strong>：再对“签名对象程序”做 SHA1 + PKCS#1 v1.5，写入 <code>EzXApp-Exec-RSA-SHA1</code>（256 B）与
+      <code>EzXApp-Certificate-1-1</code>（当前链 leaf 的 Base64）。</li>
+</ul>
+<div class="note">
+  <span class="k">键值分隔符跟着原文件走。</span>
+  原厂两种写法都出现过：MScreen 那份是 <code>Key=value</code>，IDE 那份是 <code>Key = value</code>。
+  v1.3 的库层会自动识别原文件风格再照抄；解析端也容忍空格（<code>KEY_RE</code> 用 <code>\s*=\s*</code>），
+  <code>desktop_exec_name</code> 按 <code>split("=",1)</code> 取键，所以 <code>Exec = IDE</code> 也能正确读到程序名——
+  这是本轮为真机 IDE.desktop 补的兼容。
+</div>
+
+<h3>2. ⑪ 设备探针：telnet 只读查真机</h3>
+<figure>
+  <img src="assets/ui-device.png" alt="⑪ 设备探针页">
+  <figcaption>⑪ 设备探针：地址 / 端口 / 用户 / 密码 + 连接并采集 + 保存报告，右侧大框是原始回读。</figcaption>
+</figure>
+<p>
+  MOTO E6 默认 <code>root</code> + 空密码，23 端口直进 root shell（本机无 <code>uname</code>，用 <code>cat /proc/version</code>）。
+  工具串行跑 10 条只读命令，全部原文落进文本框，可存成报告：
+</p>
+<table class="tight">
+<tr><th style="width:150px">采集项</th><th>命令 / 实测结果</th></tr>
+<tr><td>系统版本</td><td class="mono">Linux 2.4.20_mvlcee31-mainstone_pxa27x（#1 Jan 1, 2003）</td></tr>
+<tr><td>运行参数</td><td class="mono">root=3e00 rootfstype=cramfs ip=off paniclog=on</td></tr>
+<tr><td>安全分区挂载</td><td class="mono">/dev/roflash4 → /usr/securesetup cramfs rw；/dev/mmca1 同挂 /mmc/mmca1、/usr/sbin、/usr/securesetup/ezx_security.cfg</td></tr>
+<tr><td>域策略清单</td><td class="mono">_certmgt_domain.txt 2497 B · _devdomain.txt 5023 B · _service_ctl.txt 2104 B；无 ._policy.txt / ._hmac.txt</td></tr>
+<tr><td>出厂域表 / 本机域表</td><td class="mono">本机只有 MotorolaE2E（自签 2000→2037）与 DOMAIN.162-1 系列</td></tr>
+<tr><td>FLEX 表</td><td class="mono">[SYS_FLEX_TABLE] 0..8（0/1/2/4/6/8=0，3=8388608，5=536870912，7=512），不含 0xA2</td></tr>
+<tr><td>证书库</td><td class="mono">/usr/securesetup/cert/ = wtls/ + x509/</td></tr>
+<tr><td>全盘 .desktop</td><td class="mono">全部在 /mmc/mmca1/.system/QTDownLoad/&lt;应用&gt;/&lt;应用&gt;.desktop 下（含 IDE/IDE.desktop 2041 B）</td></tr>
+</table>
+<p>
+  两个可以直接用上的结论：<strong>/usr/securesetup 是 100% 满的 208 KB cramfs</strong>，原地写基本没有余量，
+  换信任根优先走重打包 CG37 的路；<strong>FLEX 表里根本没有 0xA2 这一项</strong>，
+  所以 <code>install</code> 读到的只能是 0，验签跳过是固件结构决定，不是偶发。
+</p>
+<div class="note warn">
+  探针全流程只读，不写设备任何文件。是否要上传 policy / 覆盖 MMC 文件，属于另一类操作，不在这个页签的能力范围里。
+</div>
+</section>
+
+<section>
+<h2>六、v1.4 ~ v1.6 新增：模板、命令行、合并重复、注册登记、签名校验复刻</h2>
+
+<h3>1. 桌面项模板下拉（IDE / MScreen / FileMgr）</h3>
+<p>
+  ⑤ 页字段表单顶部有「模板」下拉。三套字段都取自原厂实物，不是猜的；
+  点「套用模板」整组填入，同时把文件名跟到 <code>运营名.desktop</code>。
+</p>
+<table class="tight">
+<tr><th style="width:170px">模板</th><th>字段口径</th><th style="width:88px">分隔符</th></tr>
+<tr><td>IDE（真机那份）</td><td>Name=IDE、Exec=IDE、Icon=IDE-sm.png、BigIcon=IDE-big.png、Comment=IDE For E6/A1200、Vendor=移动天使/梦中蝶舞、Type=Application、OsVersion=1.0.0、Region=prc、Daemon=0</td><td class="mono">Key = v</td></tr>
+<tr><td>MScreen（信安易卫士）</td><td>Name=信安易卫士、Exec=MCleaner、Icon=s.png、BigIcon=b.png、Comment=MScreen、Vendor=Beijing Mobile Security…、Daemon=1</td><td class="mono">Key=v</td></tr>
+<tr><td>FileMgr（v1.1 模板）</td><td>Name=FileMgr、Exec=mystuff、Icon=Home_FileManager_S.gif、Directory=mystuff、Type=2</td><td class="mono">Key=v</td></tr>
+</table>
+<div class="note">
+  <span class="k">分隔符不是全局设定，是跟着模板走的。</span>
+  原厂两种写法都真实存在（IDE 那份带空格、MScreen 那份不带），
+  工具按模板选对应写法输出，生成的文本才与原文件逐字符同构。
+</div>
+
+<h3>2. 选程序自动带名</h3>
+<p>
+  「选文件…」选中 Exec 指向的程序后，只补<strong>空着</strong>的字段：
+  Exec、Name、文件名补成程序名，图标补成 <code>程序名-sm.png</code> 与
+  <code>程序名-big.png</code>；已手填的一律不动。换个应用只需改两三个字段。
+</p>
+
+<h3>3. 命令行造链（不开界面）</h3>
+<div class="flow">E6CertChainForge.exe --gen-chain --domain 162 --out D:\E6Chain
+      [--bits 2048] [--serial 06A5] [--valid extend|official] [--official-ski]</div>
+<p>
+  输出逐行给出：域号、位数、三个序列号、有效期档、域根与 leaf 的 DER／私钥路径、
+  策略条目文件、整份 policy、以及四条结构自检结论。
+</p>
+<div class="note warn">
+  <span class="k">打包成 windowed 的 EXE 没有控制台，stdout 会被丢掉。</span>
+  所以这条命令同时把同样的内容写到输出目录下的 <code>gen_chain_report.txt</code>，
+  批处理里读那个文件即可；用系统 Python 跑脚本时 stdout 照常可见。
+</div>
+
+<h3>4. 参数记忆</h3>
+<p>
+  关窗口时把域号 / RSA 位数 / 序列号 / 有效期档 / SKI 勾选 / 输出目录 /
+  设备地址端口用户 / 桌面模板写进 <code>%USERPROFILE%\.e6certchain.json</code>，
+  下次启动自动填回，日志里给一行“已恢复上次参数”。
+  配置文件损坏时静默忽略——这个文件坏了不能连带程序起不来。
+</p>
+
+<h3>5. v1.5：删掉重复、收紧布局</h3>
+<p>
+  原来 ④ 页和 ⑤ 页各有一套 desktop 表单 / 编辑器，字段表重复出现两次；
+  原来的 ⑦ 校验页与 ④ 的签名包又是同一套输入。这一版把它们并掉：
+  ④ 只剩「重签 mpkg」和「校验」两张卡，⑤ 变成<strong>表单 + 预览编辑合一</strong>的
+  唯一桌面项入口，空出来的位置让给新的 <strong>⑥ 注册登记</strong>。
+</p>
+<table class="tight">
+<tr><th style="width:150px">变化</th><th>结果</th></tr>
+<tr><td>④ 签名 / 校验</td><td>两卡一页，校验结果与签名输出共用同一块文本框，标签从“签名打包”改成“签名校验”</td></tr>
+<tr><td>⑤ 桌面项</td><td>表单在上、可编辑文本在下；左边四个按钮分别负责预览 / 保存 / 注入签名 / 保存文本，不再有两套字段</td></tr>
+<tr><td>⑥ 注册登记</td><td>新增：SysRegistry + SysMenuTree + SysMime 三份片段，一键存到 <code>输出目录\registry\</code></td></tr>
+<tr><td>⑦ 策略</td><td>原 ⑥，编号后移；导出策略后仍自动跳到该页</td></tr>
+</table>
+
+<figure>
+  <img src="assets/ui-v15-desktop.png" alt="⑤ 桌面项：表单 + 预览编辑">
+  <figcaption>⑤ 桌面项：上面 14 个字段 + 模板 / 分隔符 / 签名对象，下面就是生成出来的原文，可以直接改。</figcaption>
+</figure>
+
+<figure>
+  <img src="assets/ui-v15-registry.png" alt="⑥ 注册登记">
+  <figcaption>⑥ 注册登记：填应用 ID / 显示名 / 分类，生成 am 需要的三份注册片段。</figcaption>
+</figure>
+
+<h3>6. 注册登记：am 的三个注册表</h3>
+<p>
+  放到 <code>/mmc/mmca1/.system/QTDownLoad/&lt;应用&gt;/</code> 的 .desktop 只是“有图标”，
+  要让 am 认它、让它出现在分类页、让它能接 MIME，还得在
+  <code>/usr/SYSqtapp/am/</code> 下登记：
+</p>
+<table class="tight">
+<tr><th style="width:150px">文件</th><th>要加的内容</th></tr>
+<tr><td class="mono">SysRegistry</td><td>一段 <code>[应用UUID]</code>：Type / Attribute / BigIcon / Icon / LockEnabled / FixedPosition / Name / Directory / Exec / UserID / GroupID / Daemon</td></tr>
+<tr><td class="mono">SysMenuTree</td><td>所属分类段的 <code>Items = a;b;uuid</code>（工具直接给追加后的整行，7 个分类 UUID 已内置）</td></tr>
+<tr><td class="mono">SysMime</td><td>可选：<code>AppList = {uuid};</code> 与 <code>AppID = {uuid}</code>，第一个 MIME 作为默认打开程序</td></tr>
+</table>
+<h3>7. v1.6：把 rsa-src 的校验机制原样搬进来</h3>
+<p>
+  你早年的 <code>rsa</code>（<code>rsa-src/main.c · decrypt.c · x509.c</code>）做法是三步：
+  从 <code>*.desktop</code> 里读 <code>EzXApp-Certificate-1-1</code> 与
+  <code>EzXApp-Exec-RSA-SHA1</code> → 由证书导出公钥 → 用公钥“解密”签名块，
+  取<strong>末尾 20 字节</strong>与目标文件的 SHA1 比对。这一版把它内置成 ④ 页的校验引擎，
+  并且一次给出比老工具更完整的证据链：
+</p>
+<table class="tight">
+<tr><th style="width:210px">报告行</th><th>含义</th></tr>
+<tr><td class="mono">包内证书 / 签发者 / 序列号 / 有效期 / 证书 SHA1</td><td>从 desktop 的证书键解出来的实体信息，SHA1 用来认“是不是同一张”</td></tr>
+<tr><td class="mono">Base64 / Padding</td><td>签名长度与公钥解密后的整块：应看到 <code>00 01 FF…FF 00</code> 结构</td></tr>
+<tr><td class="mono">DigestInfo @ 偏移</td><td>标准 PKCS#1 v1.5 的 <code>30 21 30 09 06 05 2B 0E 03 02 1A 05 00 04 14</code>，2048 位下固定落在偏移 221</td></tr>
+<tr><td class="mono">签名内 SHA1 / 文件 SHA1</td><td>老工具的比对对象：两行相同才 Verified OK。SHA1 取自 Exec 指向的那个可执行文件本身，不是整包、不是 desktop</td></tr>
+<tr><td class="mono">严格 PKCS#1 v1.5 验签</td><td>额外按标准做一次 <code>verify</code>，连 DigestInfo 头一起校验，比“只比末尾 20 字节”更严</td></tr>
+<tr><td class="mono">对比另一张证书</td><td>与内置官方签名证书比 SHA1：同一张说明没换证书；再用官方证书验本包 —— 验不通即证明私钥已换</td></tr>
+<tr><td class="mono">链验证</td><td>指定域根后，用域根公钥验包内证书的签发关系</td></tr>
+</table>
+<p>
+  两条入口：选 <code>.mpkg</code> 时自动从包里找 desktop、按 Exec 找到成员文件再比对；
+  选 <code>.desktop</code> 时，程序文件默认取同目录同名文件，找不到会弹框指定。
+  ④ 页重签 mpkg 之后会自动跑一遍同样的校验，并把报告直接铺到文本框里。
+</p>
+
+<figure>
+  <img src="assets/ui-v16-custom.png" alt="② 自定义链：下拉文字已可读">
+  <figcaption>② 自定义链：层数 / RSA 位数 / 末层 EKU 三个下拉的取值已经正常显示（v1.6 修掉 readonly 状态文字色被吃掉的问题）。</figcaption>
+</figure>
+
+<figure>
+  <img src="assets/ui-v16-clone.png" alt="③ 复刻：模板与签发方式下拉">
+  <figcaption>③ 证书复刻：模板证书、新密钥、签发方式、序列号、有效期五处下拉同样恢复可读。</figcaption>
+</figure>
+
+<h3>8. v1.7：可执行文件一变，两条目必须成对重制</h3>
+<p>
+  E6 的桌面项里这两个键是一对：<code>EzXApp-Certificate-1-1</code> 给出公钥，
+  <code>EzXApp-Exec-RSA-SHA1</code> 是用该私钥对 Exec 文件 SHA1 做的签名。
+  只改其中一个都不成立——所以只要 Exec 指向的文件内容变了，工具就判定这对条目失效，
+  并把两条一起重制写入，不保留任何旧值。
+</p>
+<ul>
+  <li><strong>判定依据</strong>：拿条目里的证书导出公钥，去验条目里的签名与当前 Exec 字节。验不通即 <code>stale</code>；缺证书或缺签名同样算失效。</li>
+  <li><strong>⑤ 桌面项</strong>：新增「检查两条目」按钮，给出证书条目 SHA1、签名是否有效、Exec 文件 SHA1 与结论；失效时询问后立即重写两条（只改文本框，落盘仍由你点保存）。</li>
+  <li><strong>自动检查</strong>：载入已有 <code>.desktop</code> 时，若同目录有 Exec 指向的程序，会顺手跑一次检查并写进日志。</li>
+  <li><strong>④ 签名校验</strong>：重签 mpkg 时报告“证书 SHA1 旧→新、签名长度、Exec SHA1”，并分别给出重制前/后两条目的状态。</li>
+  <li><strong>校验报告</strong>：新增一行「两条目：有效 —— 无需重制 / 已失效 —— 必须一起重制」。</li>
+  <li><strong>顺带的两个修正</strong>：空的可执行文件现在直接拒绝签名（不再产出空哈希的坏包）；Exec 解析优先取 <code>.desktop</code> 同级成员，并跳过 0 字节的同名伪文件。</li>
+  <li><strong>状态常显</strong>：按钮行右侧固定一枚状态字，跟着检查/重制/保存/注入签名实时变化——未检查（灰）、有效（绿）、已失效（红）、已重制 · 有效（绿）、未签名（灰）、已签名（绿）。</li>
+  <li><strong>不需先导出证书</strong>：⑤ 注入签名与重制两条目时，若 ④ 页没指定证书和私钥文件，自动改用 ①/② 生成在内存里的那条链，日志里会注明用的是哪张 leaf。</li>
+  <li><strong>防错提示</strong>：Exec 字段与实际签名对象文件名不一致、④ 页域根证书读不出来时，都会给出明确提示而不是静默失败。</li>
+</ul>
+
+<figure>
+  <img src="assets/ui-v17-desktop.png" alt="⑤ 桌面项：检查两条目">
+  <figcaption>⑤ 桌面项：模板、套用、载入、校验字段、检查两条目、分隔符与三个生成动作排成一行；下方文本框可直接手改。</figcaption>
+</figure>
+
+<h3>9. v1.8：链不再每次重算，生成即备份</h3>
+<p>
+  RSA 2048 生成一次要几百毫秒到一两秒，而重复生成只会把你已经签过的包全部作废。
+  这一版把“已有就复用、生成即留档”做成了默认行为。
+</p>
+<ul>
+  <li><strong>启动自动加载</strong>（备份在 EXE 同目录的 <code>chains\</code> 下，随程序目录一起搬走；目录不可写时自动退回用户目录）：程序起来就把上次用的那条链从备份里读回来——三张证书、三把私钥、④ 页的证书/私钥路径、域号/位数/序列号/有效期全部回填，表格与自检结果直接铺好。</li>
+  <li><strong>点生成也不重算</strong>：① 页勾着「已有同参数的链就直接加载」时，按 <em>域号 + 位数 + 序列号 + 有效期 + 是否沿用官方 SKI</em> 五项比对备份库；命中就载入，日志写「直接加载（不重新生成）」。只有取消勾选，或参数改了导致比对不上，才真的重算。</li>
+  <li><strong>输出目录也认</strong>：备份库里没有、但输出目录里已有 <code>keys/DOMAIN_162-1.key.pem</code> 与 <code>certs/Signing_Key_162-1-1.der</code> 这一整套时，同样直接复用。</li>
+  <li><strong>自动备份</strong>：每次生成后写入 <code>&lt;程序目录&gt;\chains\&lt;域号&gt;-&lt;序列号&gt;-&lt;指纹前 8 位&gt;\</code>，内含 <code>keys/</code>（三把 PKCS#8 私钥）、<code>certs/</code>（PEM + DER）、<code>meta.json</code>（参数、签发时间、两张证书的 SHA1 指纹）。同一条链重复备份落在同一目录，不会越堆越多。</li>
+  <li><strong>切换与再备份</strong>：① 页的「备份」下拉列出库里所有链，选一条点「载入」即切回；「备份当前链」可手动再存一次；「打开备份目录」直接跳资源管理器。</li>
+</ul>
+
+<figure>
+  <img src="assets/ui-v18-chain.png" alt="① 生成链：已有就加载 + 备份下拉">
+  <figcaption>① 生成链：输出目录下面新增一行「已有同参数的链就直接加载」，右侧是备份下拉与载入/备份/打开目录三个动作。</figcaption>
+</figure>
+
+<div class="note">
+  <span class="k">备份里含私钥。</span>
+  目录权限随系统账户，复制给他人等于把私钥一起给出去了；换机器时连同 <code>meta.json</code> 整目录拷贝即可恢复。
+</div>
+
+<div class="note">
+  <span class="k">补丁是“追加”，不是覆盖。</span>
+  三个文件都在只读侧前请先备份；<code>/usr/data_resource/preloadapps/</code> 里是出厂副本，
+  刷机恢复会把它覆盖回去。
+</div>
+</section>
+
+<section>
+<h2>七、两条落地路径</h2>
+<p>差别只在“改哪一份文件”，证书本身通用。</p>
+
+<h3>路径 A：改固件镜像（重打包 CG37.smg）</h3>
+<div class="flow">生成链 →⑥ 替换 DOMAIN.162-1 的 rootcert（保留 MotorolaE2E 段不动）
+        → 得到新 _certmgt_domain.txt
+        → 用 mkcramfs/gen_initramfs 重打包 CG37 分区内容 → CG37.smg
+        → 刷机（或只刷该分区）</div>
+<p>
+  CG37 原文件 2 497 B，仅两个域：<code>MotorolaE2E</code>、<code>DOMAIN.162-1</code>，均 <code>type0 / allowinstall1</code>。
+  替换时<strong>整段只换 rootcert 后面的 base64</strong>，块序号、类型、域名一个字都不能改。
+</p>
+
+<h3>路径 B：改已刷机设备</h3>
+<div class="flow">root 取得写权限 → 重新挂载 /usr/securesetup 为可写（remount rw）
+        → 覆盖 .policy/_certmgt_domain.txt → 重启（initiate 在启动时读）
+        → 用 ⑦ 校验页确认设备侧验签通过</div>
+<div class="note">
+  该分区通常挂着只读 cramfs，改之前先确认设备上的实际挂载方式与可用空间；
+  若不支持原地写，就退回路径 A。
+</div>
+</section>
+
+<section>
+<h2>八、字段与命名：与官方逐项对齐</h2>
+<table class="tight">
+<tr><th style="width:200px">项目</th><th>取值</th></tr>
+<tr><td>域号</td><td class="mono">162 / 159 / 160 / 161</td></tr>
+<tr><td>域名</td><td class="mono">DOMAIN.&lt;dom&gt;-1</td></tr>
+<tr><td>域根 CN</td><td class="mono">Manufacturer Domain EzX Native &lt;dom&gt;-1</td></tr>
+<tr><td>域根 Issuer</td><td class="mono">CN=HAB CA &lt;dom&gt;, OU=Motorola PKI, O=Motorola Inc</td></tr>
+<tr><td>签名证书 CN</td><td class="mono">Manufacturer Signing Key &lt;dom&gt;-1-1</td></tr>
+<tr><td>签名算法</td><td class="mono">SHA1withRSA (1.2.840.113549.1.1.5)</td></tr>
+<tr><td>密钥长度</td><td>RSA 2048（签名 256 B，证书 1372 B / 域根 943 B）</td></tr>
+<tr><td>序列号</td><td class="mono">域根 0x06A5，签名证书自动 +1 = 0x06A6，HAB CA 0x06A4</td></tr>
+<tr><td>有效期</td><td>照官方 2005-12-14 → 2020-12-14（已过期）；或延到 2049-12-31 23:59:59</td></tr>
+<tr><td>desktop 键</td><td class="mono">EzXApp-Exec-RSA-SHA1 / EzXApp-Certificate-1-1</td></tr>
+<tr><td>KU 位串</td><td class="mono">域根 03 02 01 86 · leaf 03 02 05 E0</td></tr>
+<tr><td>Netscape Cert Type</td><td class="mono">域根 03 02 00 81（SSL client | Object signing CA）· leaf 03 02 04 10（Object signing）</td></tr>
+<tr><td>扩展顺序</td><td class="mono">域根 SKI → BC(CA=True, critical) → Netscape → KU(critical)</td></tr>
+</table>
+<div class="note warn">
+  设备时钟若晚于 2020-12-14，选“照官方”会直接因过期被 <code>isValid()</code> 拦掉。
+  除有效期外，<code>isValid()</code> 是否还卡 BC/KU 未确证——只确证了有效期。
+</div>
+</section>
+
+<section>
+<h2>九、自检与验证</h2>
+<table class="tight">
+<tr><th style="width:210px">手段</th><th>怎么用</th></tr>
+<tr><td>EXE 内置自检</td><td class="mono">E6CertChainForge.exe --selftest</td></tr>
+<tr><td>自检报告</td><td>同目录 <code>selftest_report.txt</code>，八项应全为 <span class="pill ok">[OK]</span>（python / frozen / cryptography / RSA+SHA1 / tkinter / 官方样本 / 链结构与验签 / 自定义链+复刻+桌面）</td></tr>
+<tr><td>界面功能自测（v1.1）</td><td class="mono">python test_gui_smoke.py</td></tr>
+<tr><td>界面功能自测（v1.2）</td><td class="mono">python test_gui_v12.py</td></tr>
+<tr><td>v1.3 新建 desktop</td><td class="mono">python test_new_desktop.py</td></tr>
+<tr><td>v1.3 真机探针</td><td class="mono">python test_devtelnet.py</td></tr>
+<tr><td>v1.4 模板 / 记忆 / CLI</td><td class="mono">python test_v14.py</td></tr>
+<tr><td>v1.5 页签合并 / 注册登记</td><td class="mono">python test_v15.py</td></tr>
+<tr><td>v1.6 签名校验复刻</td><td class="mono">python test_v16.py</td></tr>
+<tr><td>v1.7 两条目成对重制</td><td class="mono">python test_pair.py</td></tr>
+<tr><td>v1.7 桌面项页交互</td><td class="mono">python test_gui_v17.py</td></tr>
+<tr><td>v1.8 链备份与自动加载</td><td class="mono">python test_store.py</td></tr>
+<tr><td>端到端</td><td class="mono">python test_e2e.py</td></tr>
+<tr><td>人工确认</td><td>⑦ 校验页丢进重签后的 mpkg，出现“签名验证通过”即闭环</td></tr>
+</table>
+<p>
+  当前实测：EXE 自检 8 项全 <span class="pill ok">OK</span>；v1.3 新建 desktop 17 项全过
+  （IDE 默认字段、注入两个键、签名 256 B、证书段等于链 leaf、公钥验签通过、11 页签与 10 条采集命令）；
+  v1.2 界面自测 19 项、v1.1 界面自测 18 项、v1.3 新增功能 12 项、端到端 7 步全绿；
+  反向验证（用官方域根去验本工具 leaf）按预期失败——说明私钥确实不同，不是同一把。
+  设备探针已用 <code>test_devtelnet.py</code> 实机跑通，回读到版本 / cmdline / 挂载 / 策略清单四项原文；
+  v1.4 模板、自动带名、记忆、命令行 33 项全过；v1.5（页签顺序、④⑤ 合并、注册三件套、保存落盘）20 项全过，EXE 自检 10 项全 OK。
+</p>
+</section>
+
+<section>
+<h2>十、重新打包：三个必须记住的坑</h2>
+<div class="flow">python -m PyInstaller --noconfirm --clean --onefile --windowed ^
+  --name E6CertChainForge ^
+  --icon app.ico ^
+  --add-binary "_builddll\python3t.dll;." ^
+  --add-data "%PYDIR%\tcl\tk9.0;_tk_data" ^
+  --hidden-import cryptography --hidden-import e6forge ^
+  E6CertChainForge.py</div>
+
+<h3>坑 1：<code>_rust.pyd</code> 要 <code>python3t.dll</code> 这个名字</h3>
+<p>
+  cryptography 50 的 <code>_rust.pyd</code> 导入表指向 <code>python3t.dll</code>，而本机只有
+  <code>python315.dll</code> 与 <code>python3.dll</code>。把 <code>python315.dll</code> 改名冒充 → 进程
+  <code>0xC0000005</code> 崩溃；正解是用 <code>python3.dll</code>（稳定 ABI 转发库，76 512 B）复制成
+  <code>python3t.dll</code> 再 <code>--add-binary</code>。
+</p>
+
+<h3>坑 2：Tk 9.0 的脚本库不被自动收集</h3>
+<p>
+  PyInstaller 的 tkinter hook 只认 <code>tcl\tk8.x</code> 目录名。Tk 9.0 数据在 <code>tcl\tk9.0</code>，
+  没收集时进程活着、<strong>窗口根本不出现且无任何报错</strong>——不是“启动慢”。必须
+  <code>--add-data "...\tcl\tk9.0;_tk_data"</code>。
+</p>
+<div class="note">
+  onefile 是父子双进程，<code>Start-Process</code> 返回的 PID 是父进程（无窗口）；
+  查窗口要按进程名枚举。
+</div>
+
+<h3>坑 3：图标要一次性写全七个尺寸</h3>
+<p>
+  直接拿一张 PNG 交给 <code>--icon</code>，本机 PyInstaller 只会塞一档尺寸，16px / 24px 视图下
+  糊成一团。正确做法是用 Pillow 一次写出多尺寸 ICO：先按 alpha 求 bbox 居中成正方形，再切 22% 圆角蒙版，
+  最后 <code>save(format="ICO", sizes=[256,128,64,48,32,24,16])</code>。当前 <code>app.ico</code> 132 906 B。
+</p>
+<p>
+  另外窗口标题栏图标不走 ICO：打包后 EXE 里的资源文件取不到，所以把 64px PNG 以 Base64 内嵌进
+  <code>icon_data.py</code>，运行时 <code>PhotoImage(data=ICON_B64)</code> + <code>iconphoto</code>。
+</p>
+</section>
+
+<section>
+<h2>十一、还没闭合的地方</h2>
+<ul>
+  <li>HMAC 算法未用真实样本标定：静态成员 <code>hmacKey</code> 指向明文 <code>"Motorola Proprietary"</code>（20 B），
+      但 key/message 顺序、是否真 HMAC-SHA1 都只有反汇编依据，没有可验证的真实 <code>._hmac.txt</code>——
+      真机上确实不存在 <code>._policy.txt</code> / <code>._hmac.txt</code>，这条路没有样本可校。</li>
+  <li><code>CM_SEC_Domain::parse</code> 对 base64 的容错度未知，建议输出严格按原始格式。</li>
+  <li><code>isValid()</code> 是否校验 BC/KU 未确证。</li>
+  <li><code>python3.dll → python3t.dll</code> 的做法在其它 Python 版本上不一定成立，与版本绑定。</li>
+  <li>③ 复刻遇到本工具不认识的扩展 OID 时只按 <code>public_bytes()</code> 原文搬运，
+      这类更怪异的证书没有逐一实测。</li>
+  <li>设备的 <code>/usr/securesetup</code> 是 100% 满的 208 KB cramfs；能否原地写入、写满后是否出错，未实测（本轮全程只读）。</li>
+  <li>新建 .desktop 的 <code>Type</code> 原厂 IDE 项写的是 <code>Application</code>，MScreen 那份干脆不写；
+      两种都能显示，但设备端是否对 Type 做校验未确证。</li>
+</ul>
+</section>
+
+<footer>
+  <p>
+    E6CertChainForge v1.8 · 仅供自有设备的备份、恢复与兼容性研究。
+    生成的域根私钥等同于该固件的完全签名能力，请自行妥善保管。
+  </p>
+  <p>依据：libezxaid / libezxam / cmseccert 反汇编、CG37 策略文件解析，以及 telnet 192.168.16.2 的五批只读取证；脚本见工作目录 <code>test_e2e.py</code>、<code>test_devtelnet.py</code>、<code>telnet_run.py</code>。</p>
+</footer>
+
+</div>
+</body>
+</html>

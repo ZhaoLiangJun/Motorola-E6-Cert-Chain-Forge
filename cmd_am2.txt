@@ -1,0 +1,6 @@
+# 只读：文本配置文件与二进制初步识别
+cat /usr/SYSqtapp/am/SysMenuTree
+head -40 /usr/SYSqtapp/am/SysMime
+head -40 /usr/SYSqtapp/am/SysRegistry
+which strings
+which busybox

@@ -1,0 +1,123 @@
+$ ps
+PID TTY          TIME CMD
+
+ 7284 pts/1    00:00:00 bash
+
+ 7286 pts/1    00:00:00 ps
+
+[root] #
+
+$ grep -rl statmemprog /etc
+grep: /etc/ppp/dsm.ipc: No such device or address
+
+grep: /etc/ppp/extra-mmserver: No such device or address
+
+grep: /etc/ppp/mmserver: No such device or address
+
+grep: /etc/ppp/msg_advlistsmsapi: No such device or address
+
+/etc/ppp/b
+
+/etc/ppp/a
+
+grep: /etc/ppp/localsock_alarmagent: No such device or address
+
+grep: /etc/ppp/misc-vibrate: No such device or address
+
+grep: /etc/ppp/.unsocket: No such device or address
+
+grep: /etc/ppp/waltz-push: No such device or address
+
+grep: /etc/ppp/.opera/brwconfig: No such device or address
+
+grep: /etc/ppp/db_ipc: No such device or address
+
+grep: /etc/ppp/cli_server: No such device or address
+
+grep: /etc/ppp/com_agent_path: No such device or address
+
+grep: /etc/ppp/ezxphonecom/voicecall_interface: No such device or address
+
+grep: /etc/ppp/SOUNDM_SoundManager: No such device or address
+
+grep: /etc/ppp/wins-dialog: No such device or address
+
+grep: /etc/ppp/wins-watcher: No such device or address
+
+grep: /etc/ppp/ezx_keylock_address: No such device or address
+
+grep: /etc/ppp/key_testcommand: No such device or address
+
+grep: /etc/ppp/qtembedded-ezx/QtEmbedded-0: No such device or address
+
+grep: /etc/ppp/tapisock: No such device or address
+
+grep: /etc/
+
+$ grep -rl idlefetchdb /etc
+grep: /etc/ppp/dsm.ipc: No such device or address
+
+grep: /etc/ppp/extra-mmserver: No such device or address
+
+grep: /etc/ppp/mmserver: No such device or address
+
+grep: /etc/ppp/msg_advlistsmsapi: No such device or address
+
+/etc/ppp/b
+
+/etc/ppp/a
+
+grep: /etc/ppp/localsock_alarmagent: No such device or address
+
+grep: /etc/ppp/misc-vibrate: No such device or address
+
+grep: /etc/ppp/.unsocket: No such device or address
+
+grep: /etc/ppp/waltz-push: No such device or address
+
+grep: /etc/ppp/.opera/brwconfig: No such device or address
+
+grep: /etc/ppp/db_ipc: No such device or address
+
+grep: /etc/ppp/cli_server: No such device or address
+
+grep: /etc/ppp/com_agent_path: No such device or address
+
+grep: /etc/ppp/ezxphonecom/voicecall_interface: No such device or address
+
+grep: /etc/ppp/SOUNDM_SoundManager: No such device or address
+
+grep: /etc/ppp/wins-dialog: No such device or address
+
+grep: /etc/ppp/wins-watcher: No such device or address
+
+grep: /etc/ppp/ezx_keylock_address: No such device or address
+
+grep: /etc/ppp/key_testcommand: No such device or address
+
+grep: /etc/ppp/qtembedded-ezx/QtEmbedded-0: No such device or address
+
+grep: /etc/ppp/tapisock: No such device or address
+
+grep: /etc/
+
+$ grep -a -o "SysRegistry\|SysMenuTree\|SysMime" /usr/SYSqtapp/am/am | sort | uniq -c
+grep: invalid option -- o
+
+Usage: grep [OPTION]... PATTERN [FILE]...
+
+Try `grep --help' for more information.
+
+[root] #
+
+$ grep -a -o "statmemprog\|idlefetchdb" /usr/SYSqtapp/am/am | sort | uniq -c
+grep: invalid option -- o
+
+Usage: grep [OPTION]... PATTERN [FILE]...
+
+Try `grep --help' for more information.
+
+[root] #
+
+saved: am4.log
+rc=0

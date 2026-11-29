@@ -1,0 +1,10 @@
+cert der len 1029 sig len 256 file len 702421
+subject: CN=Manufacturer Signing Key 162-1-1,OU=Mobile Devices,O=Motorola Inc,L=Libertyville,ST=Illinois,C=US
+issuer : CN=Manufacturer Domain EzX Native 162-1,OU=Mobile Devices,O=Motorola Inc,L=Libertyville,ST=Illinois,C=US
+standard verify: OK
+block head: 0001ffffffffffffffffffff tail: ffffffff003021300906052b0e03021a05000414f844792c2c63321d195c97086021018cf9c284ba
+digest-in-sig : f844792c2c63321d195c97086021018cf9c284ba
+file sha1     : f844792c2c63321d195c97086021018cf9c284ba
+match: True
+DigestInfo at: 221 prefix: 0001ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff00
+leaf serial 1702 valid 2005-12-14 18:23:13+00:00 2020-12-14 18:23:13+00:00

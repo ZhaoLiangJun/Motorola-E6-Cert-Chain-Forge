@@ -1,0 +1,169 @@
+$ /mnt/mmc/mmca1/.system/arm-linux-gcc/bin/strings /usr/SYSqtapp/am/statmemprog | head -50
+/mnt/mmc/mmca1/.system/arm-linux-gcc/bin/strings: not found
+
+[root] #
+
+$ /mnt/mmc/mmca1/.system/arm-linux-gcc/bin/strings /usr/SYSqtapp/am/idlefetchdb | head -50
+/mnt/mmc/mmca1/.system/arm-linux-gcc/bin/strings: not found
+
+[root] #
+
+$ grep -E "^Name|^Exec|^Type|^Directory" /usr/SYSqtapp/am/SysRegistry | head -120
+Type = 1
+
+Name = All
+
+Type = 1
+
+Name = Office
+
+Type = 1
+
+Name = Multimedia
+
+Type = 1
+
+Name = Extra
+
+Type = 1
+
+Name = Games
+
+Type = 1
+
+Name = User1
+
+Type = 1
+
+Name = User2
+
+Type = 2
+
+Directory = addressbook
+
+Exec = addrbk
+
+Name = Contacts
+
+Type = 2
+
+Directory = messaging
+
+Exec = messaging
+
+Name = Messages
+
+Type = 2
+
+Directory = 
+
+Exec = 
+
+Name = RecentCall
+
+Type = 2
+
+Directory = email
+
+Exec = email
+
+Name = EMail
+
+Type = 2
+
+Directory = calendar
+
+Exec = calendar
+
+Name = Calendar
+
+Type = 2
+
+Directory = mystuff
+
+Exec = mystuff
+
+Name = FileMgr
+
+Type = 2
+
+Directory = stk
+
+Exec = stk
+
+Name = STK
+
+Type = 2
+
+Directory = tasks
+
+Exec = tasks
+
+Name = Tasks
+
+Type = 2
+
+Directory = notepad
+
+Exec = notepad
+
+Name = Notes
+
+Type = 2
+
+Directory = calculator
+
+Exec = calculator
+
+Name = Calculator
+
+Type = 2
+
+Directory = alarmclock
+
+Exec = alarmclock
+
+Name = AlarmClock
+
+Type = 2
+
+Directory = worldclock
+
+Exec = worldclock
+
+Name = WorldClock
+
+Type = 2
+
+Directory = opera
+
+Exec = brwdaemon
+
+Name = Browser
+
+Type = 2
+
+Directory = systemsetup
+
+Exec = setupprofile
+
+Name = Profile
+
+Type = 2 
+
+Directory = systemsetup
+
+Exec = themesetup
+
+Name = Themes
+
+Type = 2 
+
+Directory = systemsetup
+
+Exec = connectionsetup
+
+Name 
+
+saved: am3.log
+rc=0

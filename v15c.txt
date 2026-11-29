@@ -1,0 +1,23 @@
+  层 1「Test Intermediate CA」由层 0 签发，签名校验通过
+  层 2「Test Signing Cert」由层 1 签发，签名校验通过
+  根是否自签：是
+  层 0 长度 961 B，CA=True，序列号 6A5
+  层 1 长度 1003 B，CA=True，序列号 6A6
+  层 2 长度 993 B，CA=False，序列号 6A7
+clone root: CN=Manufacturer Domain EzX Native 162-1,OU=Mobile Devices,O= | 自签 True
+clone leaf subject: CN=Manufacturer Signing Key 162-1-1,OU=Mobile Devices,O=Motorola Inc,L=Libertyville,ST=Illinois,C=US
+desktop issues: ['提示：未写 Type（原厂 MScreen 桌面项同样省略此项；桌面不显示时补 Type = 2）']
+
+  [OK]   三层链生成
+  [OK]   根 CA=True
+  [OK]   终端 CA=False
+  [OK]   导出文件齐
+  [OK]   两层链生成+验签
+  [OK]   复刻官方域根为自签
+  [OK]   复刻 leaf 后由指定签发者签名
+  [OK]   复刻 leaf 扩展数与原一致
+  [OK]   默认模板可校验通过
+  [OK]   空 Exec 会被报出
+  [OK]   缺段头会被报出
+  [OK]   字段回写保序
+总计 12，失败 0

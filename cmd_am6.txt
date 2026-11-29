@@ -1,0 +1,7 @@
+# 只读：preloadapps 出厂注册表副本 + am 是否常驻
+ls -l /usr/data_resource/preloadapps
+ls -l /usr/lib/libezxam.so
+grep -c SysRegistry /usr/lib/libezxam.so
+grep -c SysMenuTree /usr/lib/libezxam.so
+grep -c SysMime /usr/lib/libezxam.so
+for p in /proc/[0-9]*/cmdline; do tr -d "\0" < $p; echo " <- $p"; done | grep -i "am\|idle\|statmem"

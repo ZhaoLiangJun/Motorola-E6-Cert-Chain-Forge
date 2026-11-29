@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>mpkg 安装验签链逆向分析 · R535C12_G_11.85.06R (E6E_CMCC_Nolock)</title>
+<style>
+  :root{
+    --bg:#f6f7f9; --card:#fff; --ink:#1b1f24; --ink2:#4a5560; --line:#dde2e8;
+    --accent:#145f7a; --accent2:#0d4457; --warn:#a33b1e; --ok:#1c6b46;
+    --mono:"Cascadia Mono",Consolas,"Courier New",monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+       font:15px/1.75 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
+  .wrap{max-width:1180px;margin:0 auto;padding:32px 24px 72px}
+  header{border-bottom:3px solid var(--accent);padding-bottom:18px;margin-bottom:8px}
+  h1{font-size:26px;margin:0 0 8px;letter-spacing:.3px}
+  .sub{color:var(--ink2);font-size:13.5px}
+  .verdict{margin:22px 0 26px;background:linear-gradient(180deg,#eef6f9,#e7f1f5);
+           border-left:5px solid var(--accent);padding:18px 20px;border-radius:8px}
+  .verdict h2{margin:0 0 10px;font-size:17px;color:var(--accent2)}
+  .verdict p{margin:6px 0}
+  h2{font-size:19px;margin:38px 0 12px;padding-left:10px;border-left:4px solid var(--accent)}
+  h3{font-size:15.5px;margin:22px 0 8px;color:var(--accent2)}
+  p{margin:10px 0}
+  table{width:100%;border-collapse:collapse;background:var(--card);margin:12px 0 6px;
+        font-size:13.5px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+  th,td{border:1px solid var(--line);padding:7px 9px;vertical-align:top;text-align:left}
+  th{background:#eef1f5;font-weight:600;white-space:nowrap}
+  td.mono,code,pre{font-family:var(--mono)}
+  code{background:#eef1f5;padding:1px 5px;border-radius:4px;font-size:12.5px}
+  pre{background:#11161c;color:#d8e3ea;padding:14px 16px;border-radius:8px;overflow-x:auto;
+      font-size:12.5px;line-height:1.62;margin:10px 0}
+  pre .c{color:#7f9aa8}
+  .flow{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch;margin:14px 0}
+  .node{flex:1 1 170px;background:var(--card);border:1px solid var(--line);border-top:3px solid var(--accent);
+        border-radius:8px;padding:10px 12px;font-size:13px}
+  .node b{display:block;font-size:13.5px;margin-bottom:4px}
+  .node small{color:var(--ink2);font-family:var(--mono);font-size:11.5px}
+  .node.bad{border-top-color:var(--warn)}
+  .node.ok{border-top-color:var(--ok)}
+  .tag{display:inline-block;font-size:11.5px;padding:1px 7px;border-radius:20px;
+       background:#e7f1f5;color:var(--accent2);margin-right:6px}
+  .tag.bad{background:#fbeae5;color:var(--warn)}
+  .tag.ok{background:#e6f3ec;color:var(--ok)}
+  ul{margin:8px 0 8px 22px} li{margin:4px 0}
+  .note{background:#fff8ec;border:1px solid #f0dfbe;border-radius:8px;padding:12px 16px;margin:14px 0}
+  .note b{color:#8a5a12}
+  .kv{font-family:var(--mono);font-size:12.5px;color:var(--ink2)}
+  footer{margin-top:44px;border-top:1px solid var(--line);padding-top:14px;color:var(--ink2);font-size:12.5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>mpkg 安装验签链逆向分析</h1>
+  <div class="sub">
+    目标固件：E6E_CMCC_Nolock_R535C12_G_11.85.06R（2007-08-29 build，EZX / Intel XScale "barbados" / Qt Embedded 2）<br>
+    问题：<b>mpkg 安装时验的根证书是哪一个？这一版 Nolock 是否真的执行验签？</b>
+  </div>
+</header>
+
+<div class="verdict">
+  <h2>结论（先说底）</h2>
+  <p><b>① 信任锚只有一个来源：<code>/usr/securesetup/.policy/_certmgt_domain.txt</code>。</b>该文件里只有两条域记录，都标 <code>allowinstall: 1</code>：</p>
+  <ul>
+    <li><b>MotorolaE2E</b> → 自签根 <b><code>CN=Motorola J2ME Root CA</code></b>（C=CN, O=Motorola, OU=PCS,E2EAsia），843 B DER，RSA 2048，有效期 <b>2000-01-01 → 2037-12-31</b>，serial <code>00DACBF8ACB56302534FF9565FCED71825</code>；</li>
+    <li><b>DOMAIN.162-1（EzX Native）</b> → <b><code>CN=Manufacturer Domain EzX Native 162-1</code></b>（C=US, ST=Illinois, L=Libertyville, O=Motorola Inc, OU=Mobile Devices），943 B DER，RSA 2048，<b>由 <code>O=Motorola Inc, OU=Motorola PKI, CN=HAB CA 162</code> 签发</b>（非自签），有效期 <b>2005-12-14 18:18:28 → 2020-12-14 18:18:28（已过期）</b>，serial <code>06A5</code>。</li>
+  </ul>
+  <p><b>但这两张锚的实际地位并不平等（新增证据，见 5.3）</b>：校验器要求包内第一张证书 <code>issuer == subject</code>（自签），EzX Native 162-1 由 HAB CA 162 签发、非自签 → 在本设备上过不了这道自签闸；真正能走通的只有自签的 MotorolaE2E（Motorola J2ME Root CA，2037 到期）。<code>HAB CA 162</code> 本身<b>不在固件内</b>，代码也<b>从不按 issuer 去找它</b>。</p>
+  <p><b>② 但这一版固件根本没走到验签。</b><code>libezxaid</code> 的 <code>AM_QtPackageManager::install</code> 在函数第 4 条指令处读 flex 位 <b>0xA2</b>，本包的 <code>/usr/securesetup/ezx_security.cfg</code> 中该位为 <b>0</b>（word[5]=<code>0x20000000</code>，bit2=0），于是 <code>0x42319760</code> 的 <code>beq</code> 直接跳到 <code>0x42319E78</code> → <code>mov r0,#1</code> 返回，<b>整个安装体连同 <code>AM_SecurityManager</code> 的构造、<code>verifySecurityByInstall</code>、证书链校验全部不执行</b>。</p>
+  <p><b>③ 也就是说：<code>AM_SecurityManager::verifySecurityByInstall</code> 在这个 build 里是死代码。</b>不验签名、不看根证书、不看 allowinstall。真正的信任锚只在“若 flex 位为 1”时才生效（见第 4–7 节的完整链路与地址）。</p>
+</div>
+
+<h2>一、证据链总览</h2>
+<div class="flow">
+  <div class="node"><b>① 用户触发安装</b><small>am / AM_PackageManager / InstallApp(int,QString,QString,int)</small>文件管理器 → InstallApp</div>
+  <div class="node"><b>② AM_QtPackageManager::install</b><small>libezxaid.so.1.0.0 @0x4231971C (3876 B)</small>解包 → 安全校验 → 写注册表</div>
+  <div class="node bad"><b>③ flex 门控 0xA2</b><small>0x42319750 getFlexBit(0xA2,&amp;b)</small>本包值 = <b>0 → 直接 return 1</b></div>
+  <div class="node"><b>④ AM_SecurityManager ctor</b><small>libezxam.so.1.0.0 @0x41B0EE70</small>“若闸门打开才会执行”</div>
+  <div class="node"><b>⑤ verifySecurityByInstall</b><small>libezxam @0x41B0FCBC (1948 B)</small>QDir 找包 → verifySecurity</div>
+  <div class="node"><b>⑥ verifySecurity</b><small>libezxam @0x41B10458 (316 B)</small>parseSignedFile → CM_SEC 校验</div>
+  <div class="node"><b>⑦ CM_SEC_VerifyFileSignatureByPathGetAllow</b><small>libezx-cmseccert.so @0x41ACEECC (620 B)</small>initiate→verify→getAllowInstall</div>
+  <div class="node ok"><b>⑧ 域策略 = 信任锚</b><small>/usr/securesetup/.policy/_certmgt_domain.txt</small>2 域 allowinstall:1</div>
+</div>
+
+<p class="kv">链路判定：③ 在本固件恒为 false ⇒ ④–⑧ 全部不可达。下面对每一环给出反汇编证据。</p>
+
+<h2>二、安装器侧：libezxaid</h2>
+
+<h3>2.1 关键符号（.dynsym / 已 prelink，地址可用于静态反汇编）</h3>
+<table>
+<tr><th>地址</th><th>大小</th><th>符号</th><th>说明</th></tr>
+<tr><td class="mono">0x4231971C</td><td>3876 B</td><td class="mono">AM_QtPackageManager::install(QString const&amp;, AM_Global::Device)</td><td>mpkg 安装主函数</td></tr>
+<tr><td class="mono">0x4231B610</td><td>—</td><td class="mono">AM_QtPackageManager::modifyDatabase</td><td>写 AM 注册表（Domain / MpkgFile / Type / ezx）</td></tr>
+<tr><td class="mono">0x422EB768</td><td>—</td><td class="mono">J2ME_JAID_Manager::install</td><td>Java 包安装（另一条链，见第 8 节）</td></tr>
+<tr><td class="mono">0x42312A10</td><td>364 B</td><td class="mono">J2ME_SEC_DomainManager::genPathname</td><td>拼 <code>/usr/securesetup/.policy/_devdomain.txt</code></td></tr>
+</table>
+
+<h3>2.2 install() 的 flex 门控（决定性证据）</h3>
+<pre>0x4231971C  push {r4,r5,r6,r7,r8,sb,sl,fp,ip,lr}
+0x4231973C  bl   SETUP_Utility::SETUP_Utility()        <span class="c">; 构造 SETUP_Utility</span>
+0x42319740  add  r2, sp, #0x10c
+0x42319744  add  r2, r2, #3                            <span class="c">; r2 = &amp;bool（栈上 sp+0x10F）</span>
+0x42319748  mov  r0, sb                                <span class="c">; this</span>
+0x4231974C  mov  r1, #0xa2                             <span class="c">; ★ flex id = 0xA2 (162)</span>
+0x42319750  bl   SETUP_Utility::getFlexBit(SETUP_FLEX_ID_T, bool&amp;)
+0x42319758  ldrb r3, [r2, #0xf]                        <span class="c">; 取回 bool</span>
+0x4231975C  cmp  r3, #0
+0x42319760  beq  0x42319E78                            <span class="c">; ★ 位为 0 → 直接跳函数尾</span>
+0x42319764  bl   AM_Mutex::setBusy()                    <span class="c">; 以下才是真正的安装体</span>
+...
+0x42319A90  bl   AM_SecurityManager::AM_SecurityManager()   <span class="c">; 构造校验器</span>
+0x42319AD4  bl   AM_SecurityManager::verifySecurityByInstall(QString const&amp;, QString&amp;)
+0x42319AD8  cmp  r0, #0
+0x42319ADC  beq  0x42319C98                            <span class="c">; 返回 0 ⇒ 继续安装</span>
+0x42319AE4  ...  MessageBox("Installation failed. Package invalid.")
+...
+0x42319E78  mov  r0, sb
+0x42319E7C  bl   SETUP_Utility::~SETUP_Utility()
+0x42319E80  mov  r0, #1                                <span class="c">; ★ 返回值 1</span>
+0x42319E84  b    0x42319780   (add sp,#0x110; pop ...; bx lr)</pre>
+<p>同一函数的其他出口：<code>0x4231977C mov r0,#0</code>（AM_Mutex 忙 → systemBusyMessageBox）、<code>0x42319CB4 mov r0,#0x118</code>、<code>0x42319EB4 mov r0,#0x10c</code>（具体错误码）。<b>即 0x42319E78 是“成功/直通”出口，flex 0xA2=0 时安装体被整段跳过。</b></p>
+
+<div class="note">
+<b>为什么 flex 0xA2 读的是 securesetup 那份表？</b>—— 由 <code>SETUP_Utility::getFlexBitFileName()</code>（libezxappbase.so.1.0.0 @0x41888B70，252 B）里的 id 白名单决定，反汇编原文：
+<pre>0x41888B90  bl   QString::QString(char const*)        <span class="c">; 默认 "/usr/setup/ezx_flexbit.cfg"</span>
+0x41888B94  mov  r3, #0x110 / 0x41888B9C add r3,r3,#2  <span class="c">; 0x112</span>
+0x41888BA0  cmp  r4, r3        <span class="c">; id == 0x112 ?</span>
+0x41888BA4  cmpne r2, #1       <span class="c">; (id-0xF6)&lt;=1 → 0xF6/0xF7</span>
+0x41888BA8  bls  0x41888BD0    <span class="c">; → 改用 securesetup 那份</span>
+0x41888BAC  cmp  r4, #0x41 ; cmpne r4,#0x3f ; beq →
+0x41888BB8  cmp  r4, #0xa2     <span class="c">; ★ 0xA2 在名单里</span>
+0x41888BBC  cmpne r4, #0x68 ; beq →
+0x41888BC4  cmp  r4, #0xcf ; cmpne r4,#0xce ; bne 0x41888C40
+0x41888BD0  ... 取 "/usr/securesetup/ezx_security.cfg"，QFile::exists() 为真才替换</pre>
+白名单 = {0x3F, 0x41, 0x68, <b>0xA2</b>, 0xCE, 0xCF, 0xF6, 0xF7, 0x112}。<code>/usr/securesetup/ezx_security.cfg</code> 存在（CG37 内 83 B），故 0xA2 必读这一份，不回退。
+</div>
+
+<h3>2.3 flex 位取值计算</h3>
+<p><code>getFlexBit</code>（libezxappbase @0x4187D00C，648 B）对 id ≤ 0x175 走配置文件路径，位运算为 <code>word = id &gt;&gt; 5</code>、<code>bit = id &amp; 31</code>、<code>mask = 1 &lt;&lt; bit</code>（LSB 序）：</p>
+<pre>0x4187D124  ldr  r2, [sp, #0xc]
+0x4187D12C  mov  r8, #1
+0x4187D134  add  r3, r4, r3, lsr #27   <span class="c">; /32 的符号舍入</span>
+0x4187D13C  asr  r5, r3, #5            <span class="c">; r5 = word = id &gt;&gt; 5</span>
+0x4187D144  sub  r3, r4, r5, lsl #5    <span class="c">; r3 = bit  = id &amp; 31</span>
+0x4187D150  lsl  r8, r8, r3            <span class="c">; mask = 1 &lt;&lt; bit</span></pre>
+
+<table>
+<tr><th>flex id</th><th>word / bit</th><th>/usr/securesetup/ezx_security.cfg<br>（本 build 生效）</th><th>/usr/setup/ezx_flexbit.cfg<br>（通用表，不用于本 id）</th><th>用途（由调用点反推）</th></tr>
+<tr><td class="mono">0x0A2 (162)</td><td class="mono">w5 / b2</td><td><b style="color:#a33b1e">0</b>（word[5]=0x20000000，bit2 未置）</td><td>1（word[5]=0x2F85xxxx，bit2 置）</td><td>mpkg 安装总闸（libezxaid install 首条判断）</td></tr>
+<tr><td class="mono">0x0CE (206)</td><td class="mono">w6 / b14</td><td>0</td><td>0</td><td>J2ME IBP jar 抽取（0x422D43F0）</td></tr>
+<tr><td class="mono">0x0CF (207)</td><td class="mono">w6 / b15</td><td>0</td><td>1</td><td>J2ME IBP JAD 校验（0x422D5938）</td></tr>
+<tr><td class="mono">0x112 (274)</td><td class="mono">w8 / b18</td><td>0</td><td>0</td><td>J2ME 删除通知（0x423037F8）</td></tr>
+<tr><td class="mono">0x03F / 0x041 / 0x068 / 0x0F6 / 0x0F7</td><td class="mono">w1b31 / w2b1 / w3b8 / w7b22 / w7b23</td><td>全 0</td><td>0 / 1 / 0 / 1 / 1</td><td>其它安全位（白名单同源）</td></tr>
+</table>
+
+<pre><span class="c">ezx_security.cfg 原文（83 B，text/INI，逐字节）</span>
+[SYS_FLEX_TABLE]
+0 = 0
+1 = 0
+2 = 0
+3 = 0
+4 = 0
+5 = 536870912      <span class="c">; 0x20000000 → bit29 = flex 0xBD(189) 置位</span>
+6 = 0
+7 = 512            <span class="c">; 0x00000200 → bit9  = flex 0xE9(233) 置位</span>
+8 = 0
+<span class="c">整表仅 0xBD、0xE9 两位为 1；所有被代码消费的安全位（含 0xA2）全为 0。</span></pre>
+
+<div class="note">
+<b>读法说明</b>：<code>word[5]=0x20000000</code> 与 <code>word[7]=0x200</code> 两个“非零字”恰好对应通用表里同为 1 的两个位（0xBD、0xE9），说明这份 securesetup 表是被<b>有选择地清零</b>过的：保留了 0xBD/0xE9，抹掉了安装/IBP 校验位。这也是本包命名为 “Nolock” 的定制痕迹之一（运营商定制 + 去校验）。
+</div>
+
+<h2>三、校验器侧：libezxam（AM_SecurityManager 真正的居所）</h2>
+
+<p>早前在 <code>libezxaid</code> 里查不到 <code>verifySecurityByInstall</code> 的函数体，原因是它的 <code>.dynsym</code> 条目 <code>val=0, shn=0</code>（<b>导入符号</b>），代码在 <code>libezxam.so.1.0.0</code> 里。全盘扫描 ELF 定义的结果：</p>
+
+<table>
+<tr><th>地址</th><th>大小</th><th>符号（libezxam.so.1.0.0，已 prelink）</th></tr>
+<tr><td class="mono">0x41B0EE70</td><td>356 B</td><td class="mono">AM_SecurityManager::AM_SecurityManager()</td></tr>
+<tr><td class="mono">0x41B0F1D4</td><td>2792 B</td><td class="mono">AM_SecurityManager::verifySecurityByLaunch(QString const&amp;, char*, int*)</td></tr>
+<tr><td class="mono">0x41B0FCBC</td><td>1948 B</td><td class="mono">AM_SecurityManager::verifySecurityByInstall(QString const&amp;, QString&amp;)</td></tr>
+<tr><td class="mono">0x41B10458</td><td>316 B</td><td class="mono">AM_SecurityManager::verifySecurity(QString const&amp;, char*, int*, char*)</td></tr>
+<tr><td class="mono">0x41B10594</td><td>3256 B</td><td class="mono">AM_SecurityManager::parseSignedFile(QString const&amp;)</td></tr>
+</table>
+
+<p>libezxam 的 DT_NEEDED 里直接带 <code>libezx-cmseccert.so</code>，导入符号中与之相关的只有两个：<code>CM_SEC_VerifyFileSignatureByPathGetAllow</code>、<code>CM_SEC_FreeCertPathMem</code>。.rodata 里另有签名块格式串 <code>EzXApp-Certificate-</code>、<code>EzXApp-Exec-RSA-SHA1</code>（parseSignedFile 解析用）。</p>
+
+<h3>3.1 verifySecurityByInstall（1948 B）要点</h3>
+<ul>
+<li>起始就 <code>QDir(pkgPath, filter, sort)</code> → <code>QDir::entryList(nameFilter, QDir::Files)</code>，若目录里只有 1 个文件就取它，再对它做 <code>QString::insert</code> 拼出真实包路径（典型的 “解包后临时目录只有一个包体” 处理）；</li>
+<li>随后在 <code>0x41B10058</code> 调用 <code>AM_SecurityManager::verifySecurity(QString const&amp;, char*, int*, char*)</code>；</li>
+<li>失败时把错误串写进第二个 QString 参数（即 install 里那条 “Installation failed. Package invalid.” 的来源）。</li>
+</ul>
+
+<h3>3.2 verifySecurity（316 B）逐段还原</h3>
+<pre>0x41B10458  push {...}
+0x41B10464  mov  fp, r2              <span class="c">; r2 = 出参 int*</span>
+0x41B1046C  mov  r5, r3              <span class="c">; r3 = 出参 char*</span>
+0x41B10474  bl   AM_SecurityManager::parseSignedFile(QString const&amp;)
+0x41B10478  cmp  r0, #0
+0x41B1047C  bne  0x41B104D8          <span class="c">; 解析签名块失败 ⇒ 直接带错误码返回</span>
+0x41B10480  ldr  r2, [r6,#0x28]      <span class="c">; 成员 QString（签名/证书路径）</span>
+0x41B10488  ldr  r3, [r2,#0xc]
+...
+0x41B104A4  bl   QString::latin1()
+0x41B104B0  ldr  r1, [r6,#4]         <span class="c">; 参数 2：长度/标志</span>
+0x41B104BC  ldr  r0, [r6]            <span class="c">; 参数 1：包路径 char*</span>
+0x41B104C0  str  fp, [sp]            <span class="c">; 栈传参：出参 int*</span>
+0x41B104C4  stmib sp, {r5, ip}       <span class="c">; 出参 char*、char*</span>
+0x41B104C8  bl   CM_SEC_VerifyFileSignatureByPathGetAllow
+0x41B104CC  cmp  r0, #0
+0x41B104D0  movne r0, #2             <span class="c">; ★ 非 0 ⇒ 返回 2（拒绝）</span>
+0x41B104D4  moveq r0, #0             <span class="c">; ★ 0 ⇒ 返回 0（通过）</span>
+0x41B104D8  add sp,#0x28 ; pop ...</pre>
+<p><b>语义确认</b>：<code>verifySecurity</code> 的返回值语义是 <b>0 = 通过，2 = 拒绝</b>；而 install 里 <code>cmp r0,#0 / beq 0x42319C98</code> 正好对应 “0 才继续安装”。</p>
+
+<h2>四、证书引擎：libezx-cmseccert.so</h2>
+
+<h3>4.1 策略文件常量（.rodata 原文）</h3>
+<pre>/usr/securesetup/
+.policy
+/._policy.txt        <span class="c">; 注意包内原始拼写带一个多余的点</span>
+/._hmac.txt
+/_certmgt_domain.txt
+/.timestamp
+domain: 
+rootcert: 
+allowinstall: 
+Motorola Proprietary
+PKI Server
+cmsec/</pre>
+
+<h3>4.2 关键函数</h3>
+<table>
+<tr><th>地址</th><th>大小</th><th>符号</th></tr>
+<tr><td class="mono">0x41ACEECC</td><td>620 B</td><td class="mono">CM_SEC_VerifyFileSignatureByPathGetAllow（AM 安装/启动校验的总入口）</td></tr>
+<tr><td class="mono">0x41ACB814</td><td>116 B</td><td class="mono">CM_SEC_Suite::CM_SEC_Suite()（C4 完整构造）</td></tr>
+<tr><td class="mono">0x41ACB888</td><td>436 B</td><td class="mono">CM_SEC_Suite::initiate(_CM_SEC_CERT_PATH*, _CM_SEC_DATA*, int)</td></tr>
+<tr><td class="mono">0x41ACC13C / 0x41ACC8EC</td><td>124 / 672 B</td><td class="mono">CM_SEC_Suite::verify(char const*) / verify(_CM_SEC_DATA*)</td></tr>
+<tr><td class="mono">0x41ACC820 / 0x41ACC8EC</td><td>204 / 672 B</td><td class="mono">CM_SEC_Suite::verifySignature(char const*) / (_CM_SEC_DATA*)</td></tr>
+<tr><td class="mono">0x41ACC5F8</td><td>552 B</td><td class="mono">CM_SEC_Suite::verifyCertificate()</td></tr>
+<tr><td class="mono">0x41ACBE58</td><td>120 B</td><td class="mono">CM_SEC_Suite::getAllowInstall(int*)  ← <b>allowinstall 从这里出</b></td></tr>
+<tr><td class="mono">0x41ACBDE0</td><td>120 B</td><td class="mono">CM_SEC_Suite::getDomainType(int*)</td></tr>
+<tr><td class="mono">0x41ACBCC4</td><td>284 B</td><td class="mono">CM_SEC_Suite::getDomainName(char*)</td></tr>
+<tr><td class="mono">0x41ACBED0 / 0x41ACBF94</td><td>196 / 192 B</td><td class="mono">CM_SEC_Suite::getRootCertPubKeyHash / getSignerCertPubKeyHash</td></tr>
+<tr><td class="mono">0x41AC3F70</td><td>1696 B</td><td class="mono">CM_SEC_CertPath::verifyPath(CM_SEC_DomainRootCert&amp;, auto_ptr&lt;CM_SEC_Certificate&gt;&amp;)</td></tr>
+<tr><td class="mono">0x41AC3CBC / 0x41AC3D50</td><td>148 / 544 B</td><td class="mono">CM_SEC_CertPath::getTrustedCert(DomainRootCert&amp;) / (Domain*, ...)</td></tr>
+<tr><td class="mono">0x41AC6C00 / 0x41AC634C</td><td>1536 / 1072 B</td><td class="mono">CM_SEC_Domain::parse / readDomain</td></tr>
+<tr><td class="mono">0x41AC84CC</td><td>1244 B</td><td class="mono">CM_SEC_DomainManager::genPathname（拼 .policy 路径）</td></tr>
+<tr><td class="mono">0x41AC89A8 / 0x41AC9098 / 0x41AC9310</td><td>744 / 632 / 192 B</td><td class="mono">checkDomainRegHmac / writeHmacFile / writeTimestamp（完整性三件套）</td></tr>
+<tr><td class="mono">0x41AC67A0</td><td>36 B</td><td class="mono">CM_SEC_Domain::getAllowInstall()</td></tr>
+</table>
+
+<h3>4.3 CM_SEC_VerifyFileSignatureByPathGetAllow 控制流（关键片段）</h3>
+<pre>0x41ACEF60  bl   CM_SEC_Suite::CM_SEC_Suite()
+0x41ACEF6C  ldr  r3,[fp,#-0x60] ; cmp r3,#0 ; beq 0x41ACF080   <span class="c">; 三个入参非空检查</span>
+0x41ACEFAC  bl   CM_SEC_Suite::initiate(certpath, data, size)   <span class="c">; 解出签名块 + 证书链</span>
+0x41ACEFC0  bne  0x41ACF088                                     <span class="c">; 失败即走错误返回</span>
+0x41ACEFD0  bl   CM_SEC_Suite::verify(char const*)              <span class="c">; 验签名（RSA PKCS#1 v1.5 + SHA1）</span>
+0x41ACEFE4  beq  0x41ACF00C
+0x41ACF000  bl   CM_SEC_Suite::getAllowInstall(int*)            <span class="c">; ★ 取 allowinstall</span>
+0x41ACF014  beq  0x41ACF044
+0x41ACF038  bl   CM_SEC_Suite::getDomainType(int*)              <span class="c">; 域类型 0/1/2</span>
+0x41ACF070  bl   CM_SEC_Suite::getDomainName(char*)             <span class="c">; 域名字符串</span></pre>
+<p>三个出参指针各自独立判空、且前一步出错就不再取下一步——即 <b>allowinstall、domain type、domain name 是一次调用一起拿到的</b>，来源都是同一条域记录。</p>
+
+<h2>五、信任锚：两张域根证书</h2>
+
+<p>来源文件 <code>CG37\.policy\_certmgt_domain.txt</code>（2497 B，11 行，完整内容）：</p>
+<table>
+<tr><th>#</th><th>domain</th><th>type</th><th>allowinstall</th><th>rootcert DER</th></tr>
+<tr><td>1</td><td class="mono">MotorolaE2E</td><td>0</td><td><b>1</b></td><td>1134 B base64 → 843 B DER</td></tr>
+<tr><td>2</td><td class="mono">DOMAIN.162-1</td><td>0</td><td><b>1</b></td><td>1270 B base64 → 943 B DER</td></tr>
+</table>
+
+<h3>5.1 证书逐字段（DER 解析，自研 parser / cg37_certs.py）</h3>
+<table>
+<tr><th>域</th><th>subject</th><th>issuer</th><th>serial</th><th>有效期</th><th>密钥</th><th>自签</th></tr>
+<tr>
+<td class="mono">MotorolaE2E</td>
+<td class="mono">C=CN, O=Motorola,<br>OU=PCS,E2EAsia,<br>CN=Motorola J2ME Root CA</td>
+<td class="mono">（同 subject）</td>
+<td class="mono">00DACBF8ACB56302534FF9565FCED71825</td>
+<td class="mono">000101000000Z<br>→ 371231235959Z<br>（2000-01-01 → 2037-12-31，<b>仍有效</b>）</td>
+<td class="mono">RSA 2048（模长 2056 bit 字段）</td>
+<td><b>是</b></td>
+</tr>
+<tr>
+<td class="mono">DOMAIN.162-1<br>(EzX Native)</td>
+<td class="mono">C=US, ST=Illinois,<br>L=Libertyville,<br>O=Motorola Inc,<br>OU=Mobile Devices,<br>CN=Manufacturer Domain<br>EzX Native 162-1</td>
+<td class="mono">O=Motorola Inc,<br>OU=Motorola PKI,<br>CN=HAB CA 162</td>
+<td class="mono">06A5</td>
+<td class="mono">051214181828Z<br>→ 201214181828Z<br>（2005-12-14 → 2020-12-14，<b>已过期</b>）</td>
+<td class="mono">RSA 2048</td>
+<td>否（链到 HAB CA 162）</td>
+</tr>
+</table>
+
+<h3>5.2 与 <code>_devdomain.txt</code> 的 4 张域根对比</h3>
+<p><code>_devdomain.txt</code>（5023 B，J2ME 侧读，见 2.1 的 <code>genPathname</code>）有 4 域：MotorolaE2E(type0)、DOMAIN.159-1(type2 Trusted Third Party)、DOMAIN.160-1(type0 Manufacturer)、DOMAIN.161-1(type1 Operator)。其中 MotorolaE2E 那张与 <code>_certmgt_domain.txt</code> 里的<b>是同一张证书</b>（同 serial、同 843 B DER）；159/160/161 分别由 HAB CA 159/160/161 签发，均 2005-12-12 → 2020-12-12 到期。</p>
+<p><b>关键分工</b>：<code>_devdomain.txt</code> 决定“这台设备信任哪些域、各是什么类型”（4 域），<code>_certmgt_domain.txt</code> 决定“哪些域允许安装”（2 域），二者靠 <code>domain</code>/<code>type</code>/<code>rootcert</code> 三个字段对齐。<b>安装路径只认 _certmgt_domain.txt</b>，所以能装进机器的签名者只有 Motorola E2E 与 EzX Native 两棵树。</p>
+
+<h3>5.3 HAB CA 162 的下落，以及“没有根证书能不能过”</h3>
+
+<p><b>（1）HAB CA 162 在固件里不存在，而且不需要存在。</b>全盘（含所有 .smg、所有 .cer、所有 PEM）只命中两处 “HAB CA” 字面，都是 Motorola CSF 固件/资源签名的签名头，与 mpkg 无关：</p>
+<table>
+<tr><th>位置</th><th>内容（原始字节）</th><th>归属</th></tr>
+<tr><td class="mono">CG18.smg @0xF2（文件仅 2048 B）</td><td class="mono">…01 02 01 00 04 2A <b>CN=HAB CA25,OU=Motorola PKI,O=Motorola Inc</b> … 39 <b>O=Motorola Inc, OU=Motorola PKI, CN=CSF CA 25-18; SN=1556</b> …</td><td>CSF 签名描述结构（只记签名者 DN / signer ID，<b>不含证书本体</b>）</td></tr>
+<tr><td class="mono">RDL1.smg @0x1F8DA（131064 B）</td><td class="mono">… 04 2A <b>CN=HAB CA25,OU=Motorola PKI,O=Motorola Inc</b> … 39 <b>O=Motorola Inc, OU=Motorola PKI, CN=CSF CA 25-28; SN=1822</b> …</td><td>同上，另一张镜像的签名头</td></tr>
+</table>
+<p>注意这两处是 <b>HAB CA25</b>（CSF CA 25-18 / 25-28 签发的签名者），不是 162。`HAB CA 162` 在整包中只以<b>字符串形式</b>出现在 EzX Native 162-1 证书的 <code>issuer</code> 字段里——即“谁签了这张域根”，仅此而已。CG37 的 17 张 .cer 全是 WTLS/浏览器根（CFCA、Entrust、Thawte、VeriSign、GTE、RSA、CMCC Sub-CA、kms、SifangStockTrade），与 mpkg 域无关。</p>
+
+<p><b>（2）校验器从不向上找签发者。</b><code>CM_SEC_CertPath::verifyPath(CM_SEC_DomainRootCert&amp;, auto_ptr&lt;Certificate&gt;&amp;)</code> 的入参只有一个 <b>DomainRootCert</b>（不是 CA 列表），链的顶端就是 policy 里内嵌的那张 DER，没有任何“拿 issuer 名去找上一级 CA 证书”的动作（库内也不存在 <code>VerifyRootCert</code> 之类符号，那是 J2ME 侧的 <code>J2ME_SEC_VerifyRootCert</code>）。</p>
+
+<p><b>（3）真实规则：链头自签 = 该域根不适用；链头非自签且能被域根公钥验通 = 成功。</b>verifyPath 全函数（0x41AC3F70–0x41AC45DC，423 行留档 <code>verifypath.txt</code>）逐段读通后的控制流：</p>
+<pre>0x41AC4038  root-&gt;isValid() != 0            → 返回 1（域根无效/过期，换根）
+0x41AC40A8  this-&gt;first == 0                → 返回 2（链空，换域）
+0x41AC4100  this-&gt;first-&gt;isValid() != 0     → 返回 2（链头证书无效/过期，换域）
+0x41AC417C  iss = 链头.getIssuerDN() ; sub = 链头.getSubjectDN()
+0x41AC41A8  CM_SEC_String::eq(iss, sub)
+0x41AC41B8  bne 0x41AC4204                  <span class="c">; 不相等（非自签）→ 进入验签循环</span>
+0x41AC41F8  mov r3,#1 ; 返回 1              <span class="c">; 相等（链头自签）→ 返回 1，交上层换根</span>
+0x41AC4204  prev = DomainRootCert ; cur = 链头
+0x41AC4248  tkt_CheckCertificateSignature(ctx, cur-&gt;sig[cur+8], prev-&gt;key[prev+8])
+0x41AC425C  beq 0x41AC42FC                  <span class="c">; 验签通过 → 前进</span>
+0x41AC4270  失败且 [fp-0x98]==0            → 返回 1（换根）
+0x41AC42F0  失败且 [fp-0x98]!=0            → 返回 2（换域）
+0x41AC42FC  prev = cur ; cur = cur-&gt;next([cur+0xc]) ; 循环回 0x41AC4218
+0x41AC4400  链走完：若 prev-&gt;next([prev+4]) != 0 → 返回 2
+           否则 out.reset(new CM_SEC_Certificate(*prev)) → 返回 0（成功，受信证书 = 链尾）</pre>
+<p><b>上一轮我在这里判反了方向</b>（原写“自签才继续、非自签返回错误码 1”）：反汇编是 <code>bne → 0x41AC4204</code>，即 <b>不相等才进入验签</b>，相等反而 `mov r3,#1` 返回 1。返回值 1/2 是“换根 / 换域”的指令，不是终局失败。据此，真实签名包的形态是 <b>链头 = 签名密钥证书（非自签）+ 域根作 prev</b>，链长 1；签名块里若附自签证书，反而会被判 1 而换根。</p>
+<p>签名块的多证书支持仍在：<code>CM_SEC_Suite::genCertPath</code> 0x41ACC234 遍历 <code>CM_SEC_DATA</code> 条目，每个条目 <code>new CM_SEC_Certificate</code> + <code>CertPath::addCert</code>（0x41ACC470 / 0x41ACC53C），但实包只带 1 张（见 5.5）。</p>
+
+<p><b>（4）域的选择规则：遍历全部域的 rootcert，谁先过用谁。</b><code>CM_SEC_CertPath::getTrustedCert(CM_SEC_Domain*, auto_ptr&lt;Domain&gt;&amp;, auto_ptr&lt;Certificate&gt;&amp;)</code> 0x41AC3D50 是双层循环：</p>
+<pre>外层：域链表 [fp-0x74]  (next 在 [domain+4])
+  内层：域-&gt;rootcert 链表 (Domain+0xc → DomainRootCert, next 在 +4)
+      if (rootcert == 0) → 换下一个域
+      verifyPath(this, rootcert, &amp;outCert)
+      == 0  → 拷贝该域 reset 出参域指针，返回 0（命中）
+      == 2  → 直接换下一个域（0x41AC3EF8 → 0x41AC3F18）
+      == 1  → 换该域下一张 rootcert（0x41AC3F08）</pre>
+
+<p><b>（5）结论：没有 HAB CA 162 完全能过；但“能不能过”真正取决于那张域根 DER 和有效期。</b></p>
+<ul>
+<li>校验器不需要 HAB CA 162 —— 它只认 policy 里那张 DER 当 prev，链顶到此为止，不向上追溯（库内也没有向上找 CA 的函数）。</li>
+<li><b>EzX Native 162-1 恰恰是被支持的那条路</b>：它签发的 <code>Manufacturer Signing Key 162-1-1</code> 非自签，用 162-1 的公钥验签<b>实测通过</b>（5.4 矩阵 B 段），于是 prev=162-1、cur=leaf、链尾即 leaf → 返回 0。这条链里根本不需要 HAB CA 162 的证书或私钥。</li>
+<li><b>MotorolaE2E 反而不能当叶</b>：它自签，链头自签会在 0x41AC41F8 拿 1 去换根。它是 J2ME/Java 侧（libezxaid 自带 PKI）的域根，服务 MIDlet 而非 mpkg。</li>
+<li><b>时间才是硬门槛</b>：<code>isValid()</code> 同时验有效期。162-1 域根 2020-12-14 过期、162-1-1 签名密钥 2012-12-14 过期，所以按 2026 年的系统时间跑，链头 <code>isValid() != 0</code> 会直接返回 2（换域）——即便打开验签也装不上。<b>2007 年出厂时这套链是有效的</b>，这也是设计者敢用“签发者不在设备上”的域根的原因：<b>它的签发者永远不参与校验</b>。</li>
+</ul>
+
+<div class="note">
+<b>突破口在哪（详细机制见 5.6）</b>：出厂域表 <code>/usr/securesetup/.policy/_certmgt_domain.txt</code> 是 <code>mapDeviceDomain</code> 唯一加载的信任源（type 0、挂链表头），而完整性校验（<b>HMAC-SHA1，密钥为库内明文 <code>"Motorola Proprietary"</code></b>）只作用于<b>可写区</b>的内部策略 <code>&lt;write&gt;/cmsec/.policy/._policy.txt</code>——与出厂域表无关。出厂态 <code>._policy.txt</code> 不存在，<code>isDeviceDomainChanged()</code> 返回 1，initiate 早退 return 0，<b>HMAC 检查整段不执行</b>。所以替换根证书不需要伪造 HMAC，但要改写只读的 CG37 分区（或改用可写区那条追加域支路）。
+</div>
+
+<h3>5.4 五张域证书的密钥关系实测（谁和谁是同一对公私钥）</h3>
+
+<p>方法：从两处 policy 提取 6 条域记录的内嵌 DER，逐张解析 SPKI 取 RSA 模数，算 <b>模数 SHA1</b>（即公钥指纹）去重；再用“<b>用 A 的公钥验 B 的签名</b>”（EMSA-PKCS1-v1_5 + SHA1，自己实现，未依赖 openssl）做交叉矩阵。私钥无法从证书/固件中看出，所以判定只能靠“自签是否成立 + 谁验通了谁的签名”。</p>
+
+<table>
+<tr><th>域（policy 登记名）</th><th>type / allowinstall</th><th>证书 subject CN</th><th>issuer</th><th>serial</th><th>有效期</th><th>公钥模数 SHA1</th><th>自签</th></tr>
+<tr><td class="mono">MotorolaE2E<br>（certmgt + dev 各 1 条，同一张 843 B）</td><td>0 / <b>1</b></td><td class="mono">Motorola J2ME Root CA</td><td class="mono">同 subject（自签）</td><td class="mono">DACBF8ACB56302534FF9565FCED71825</td><td class="mono">000101000000Z<br>→ 371231235959Z</td><td class="mono">039fbd0cf5b5af89<br>b6f712eec710c0ea5145fc49</td><td><b style="color:#1c6b46">通过</b></td></tr>
+<tr><td class="mono">DOMAIN.162-1<br>（943 B）</td><td>0 / <b>1</b></td><td class="mono">Manufacturer Domain EzX Native 162-1</td><td class="mono">O=Motorola Inc,<br>OU=Motorola PKI,<br>CN=<b>HAB CA 162</b></td><td class="mono">06A5</td><td class="mono">051214181828Z<br>→ 201214181828Z</td><td class="mono">58e9452ea1e69ca6<br>b7bc6f37a12531559b7b49e9</td><td>否</td></tr>
+<tr><td class="mono">DOMAIN.159-1<br>（939 B）</td><td>2 / —</td><td class="mono">Trusted Third Party Domain 159-1</td><td class="mono">…CN=<b>HAB CA 159</b></td><td class="mono">069A</td><td class="mono">051212185803Z<br>→ 201212185803Z</td><td class="mono">b93f865bd69fe4ef<br>82f3213311d60155765c9505</td><td>否</td></tr>
+<tr><td class="mono">DOMAIN.160-1<br>（932 B）</td><td>0 / —</td><td class="mono">Manufacturer Domain 160-1</td><td class="mono">…CN=<b>HAB CA 160</b></td><td class="mono">069D</td><td class="mono">051212190801Z<br>→ 201212190801Z</td><td class="mono">9c220c93d5b57e55<br>e60124e999b1537359f3f95d</td><td>否</td></tr>
+<tr><td class="mono">DOMAIN.161-1<br>（928 B）</td><td>1 / —</td><td class="mono">Operator Domain 161-1</td><td class="mono">…CN=<b>HAB CA 161</b></td><td class="mono">06A0</td><td class="mono">0512214246Z<br>→ 2012214246Z</td><td class="mono">21237783235f33ce<br>6badbf46c49d7c223aa2b46a</td><td>否</td></tr>
+</table>
+
+<p><b>交叉验签矩阵</b>（行 = 用谁的公钥，列 = 验谁的签名；唯一命中是自签那一格）：</p>
+<table>
+<tr><th>pub \ sig</th><th>MotorolaE2E</th><th>DOMAIN.162-1</th><th>DOMAIN.159-1</th><th>DOMAIN.160-1</th><th>DOMAIN.161-1</th></tr>
+<tr><th>MotorolaE2E</th><td><b style="color:#1c6b46">通过</b></td><td>失败</td><td>失败</td><td>失败</td><td>失败</td></tr>
+<tr><th>DOMAIN.162-1</th><td>失败</td><td>失败</td><td>失败</td><td>失败</td><td>失败</td></tr>
+<tr><th>DOMAIN.159-1</th><td>失败</td><td>失败</td><td>失败</td><td>失败</td><td>失败</td></tr>
+<tr><th>DOMAIN.160-1</th><td>失败</td><td>失败</td><td>失败</td><td>失败</td><td>失败</td></tr>
+<tr><th>DOMAIN.161-1</th><td>失败</td><td>失败</td><td>失败</td><td>失败</td><td>失败</td></tr>
+</table>
+
+<p><b>结论</b>：</p>
+<ul>
+<li><b>HAB CA 162 与 DOMAIN.162-1 不是同一对公私钥。</b>162-1 是 v3、BC=CA:TRUE 的域 CA 证书，其签名用 162-1 自己的公钥验<b>不通过</b>——它是被 HAB CA 162 的<b>私钥</b>签出来的，HAB CA 162 是一对<b>完全独立</b>、公钥不在包内的密钥。</li>
+<li><b>五张域证书彼此也不是同一把钥匙</b>：五个模数 SHA1 全不同，说明 Motorola PKI 为每个域（159/160/161/162 + E2E）各生成了一对密钥。</li>
+<li><b>唯一“自洽”的一对</b>是 Motorola J2ME Root CA（自签，自己验自己通）；四个 HAB 域证书全部是“被签发者”，父密钥（HAB CA 159/160/161/162）不在包内——它们是离线根，只作为 DN 出现在 issuer 里。</li>
+<li>这批证书都<b>没有 AKI 扩展</b>（只有 162-1/159-1/160-1/161-1 有 SKI，E2E 连 SKI 都没有），所以无法用 AKI 去“自动找到”签发者——只能靠 issuer DN 字符串；而 HAB CA 159/160/161/162 的证书在整包中一个都没有。</li>
+<li><b>顺带纠正一个名字</b>：全固件不存在 <code>DOMAIN.162-1-1</code>。域名字面只有四个：<code>DOMAIN.159-1</code>、<code>DOMAIN.160-1</code>、<code>DOMAIN.161-1</code>（在 <code>_devdomain.txt</code>）与 <code>DOMAIN.162-1</code>（在 <code>_certmgt_domain.txt</code>）。<code>DOMAIN.162-1</code> 是<b>域条目名</code>，证书里对应 CN 是 <code>Manufacturer Domain EzX Native 162-1</code>，二者是同一实体；“-1” 是域实例序号，没有 “-1-1” 这一层。</li>
+</ul>
+
+<h3>5.5 真实签名包解剖（Signed_Mscreen_E6_1.2 / MCleaner）</h3>
+
+<p>用实包 <code>Signed_Mscreen_E6_1.2.mpkg.tar.gz</code>（166 355 B，22 个成员）验证 5.3 的模型。包内 <code>MCleaner/MCleaner.desktop</code>（1 944 B）的 <code>[Desktop Entry]</code> 组里带两个专有键：</p>
+
+<table>
+<tr><th>键</th><th>值长度</th><th>编码</th><th>内容</th></tr>
+<tr><td class="mono">EzXApp-Exec-RSA-SHA1</td><td>344 B 文本</td><td>Base64</td><td>解码 = <b>256 B RSA-2048 签名</b>（PKCS#1 v1.5 + SHA1）</td></tr>
+<tr><td class="mono">EzXApp-Certificate-1-1</td><td>1 372 B 文本</td><td>Base64</td><td>解码 = <b>1 029 B 的 X.509 v3 证书</b>，即 <code>Manufacturer Signing Key 162-1-1</code></td></tr>
+</table>
+
+<p><b>签名对象实测</b>：用链上 leaf 的公钥做 <code>pow(sig,e,n)</code> 还原 EM，取出 DigestInfo 里的 SHA1 = <code>34ed0ad4902ea07c33a3b88d221a0055dee95b2f</code>，与包内 <code>MCleaner/MCleaner</code>（223 712 B）内容的 SHA1 <b>逐字节相同</b>。也就是说签名只覆盖 <b>Exec 键指向的那一个可执行文件</b>，不是整包、不是文件清单——这与键名 <code>EzXApp-Exec-RSA-SHA1</code> 及 <code>parseSignedFile</code> 里“键名 contains <code>EzXApp-Exec-RSA-SHA1</code> 就 memcpy 值到 <code>this+0xC</code>”的代码完全对应。</p>
+
+<div class="flow">
+<div class="node"><b>HAB CA 162</b><small>离线根 · 不在固件/包内<br>只出现在 issuer DN</small></div>
+<div class="node"><b>DOMAIN.162-1<br>EzX Native 162-1</b><small>policy 内嵌 DER<br>allowinstall:1 · CA:TRUE<br>SKI 4E9B…4D</small></div>
+<div class="node ok"><b>Signing Key 162-1-1</b><small>包内 EzXApp-Certificate-1-1<br>AKI = 4E9B…4D · 非 CA<br>KU=E0（签/不可否认/加密）</small></div>
+<div class="node ok"><b>MCleaner 二进制</b><small>SHA1 34ed0ad4…<br>签名 EM 内哈希实测命中</small></div>
+</div>
+<p class="kv">HAB CA 162 ──签──▶ 162-1 ──签──▶ 162-1-1 ──签──▶ MCleaner　（第一跳在设备上永不校验；后两跳是真实验签路径）</p>
+
+<p><b>读法要点</b>：</p>
+<ul>
+<li><b>“162-1-1”不是域名，是密钥名</b>：<code>DOMAIN.162-1</code> 是域（域根），<code>Manufacturer Signing Key 162-1-1</code> 是该域下的签名密钥（第二段 <code>1-1</code> = 域实例 1 / 密钥序号 1），文件名 <code>EzXApp-Certificate-1-1</code> 同理只是“第 1 张证书”。全固件确实没有 <code>DOMAIN.162-1-1</code> 这一条目。</li>
+<li><b>实际参与校验的只有两级</b>：leaf（包内）+ 域根（policy）。HAB CA 162 这一级<b>只存在于 DN 文字里</b>，代码永远不去验它——所以“没有 HAB CA 162 就过不了”是假命题。</li>
+<li><b>包内只有 1 张证书</b>：<code>genCertPath</code> 支持多张，但这个真实包只带 <code>-1-1</code> 一张；若 Motorola 想带中间 CA，会再出现 <code>EzXApp-Certificate-2-1</code> 之类键。</li>
+<li><b>纠正一处标注</b>：你目录里的 <code>EzXApp-Exec-RSA-SHA1.txt</code> 把这段 344 B 文本标成 <code>BEGIN RSA PRIVATE KEY</code> / <code>PUBLIC KEY</code>，实际它是<b>签名值</b>（256 B 二进制经 Base64），既不是私钥也不是公钥；真正的公钥在 <code>EzXApp-Certificate-1-1</code> 那张证书里（模数 SHA1 <code>8ec4965f…c52d1d</code>）。</li>
+</ul>
+
+<h3>5.6 直接替换固件里的根证书，行不行</h3>
+
+<p><b>结论：可行，而且比想象的简单——要改的只有一个文件，就是只读分区里的 <code>_certmgt_domain.txt</code>；它不受 HMAC 保护。</b>设备上找不到 <code>._hmac.txt</code> 不是异常，那套文件本来就不在 /usr/securesetup 下。</p>
+
+<p><code>genPathname</code>(0x41AC84CC) 一次生成四个路径，分属两个基址（GOT 项 0x500–0x524 已逐个解出）：</p>
+
+<table>
+<tr><th>对象偏移</th><th>最终路径</th><th>基址</th><th>谁在用</th></tr>
+<tr><td class="mono">[obj+4]</td><td class="mono">/usr/securesetup/.policy/_certmgt_domain.txt</td><td>只读镜像（CG37 分区）<br><span class="c">设了 $DOMAIN_POLICY_DIR 则改用该值</span></td><td><b>mapDeviceDomain</b> → <code>new CM_SEC_Domain(path, 0)</code>，挂到域链表头</td></tr>
+<tr><td class="mono">[obj+8]</td><td class="mono">&lt;write&gt;/cmsec/.policy/._policy.txt</td><td>可写区</td><td><b>initiate</b> → <code>new CM_SEC_Domain(path, 2)</code> 追加；<code>isDeviceDomainChanged</code> 探测它；<code>writeInternalPolicy</code> 写它</td></tr>
+<tr><td class="mono">[obj+0xc]</td><td class="mono">&lt;write&gt;/cmsec/.policy/._hmac.txt</td><td>可写区</td><td><code>checkDomainRegHmac</code> 以 "rb" 读 20 B 做 memcmp</td></tr>
+<tr><td class="mono">[obj+0x10]</td><td class="mono">&lt;write&gt;/cmsec/.policy/.timestamp</td><td>可写区</td><td><code>writeTimestamp</code></td></tr>
+</table>
+
+<p class="c">&lt;write&gt; = <code>$EZX_LOCAL_APP_WRITE_PATH</code>，未设置时回落 <code>/ezxlocal/download/appwrite/</code>。两次 <code>mkdir(0770)</code> 分别建 <code>&lt;write&gt;/cmsec/</code> 与 <code>…/cmsec/.policy</code>，失败且 errno≠EEXIST 时整组路径置空并返回错误。</p>
+
+<p><b>于是信任链分两层</b>：</p>
+<pre>initiate
+├─ mapDeviceDomain()                     <span class="c">; 读 obj[4] 出厂域表（只读），type 0，挂链表头</span>
+│   └─ 若 manager->[0]->[0] == 0（一个 rootcert 都没解析出来）→ 销毁链表，<b>return -1</b>
+├─ if (isDeviceDomainChanged())          <span class="c">; fopen(obj[8] = 可写区 ._policy.txt)</span>
+│      → <b>return 0</b>                         <span class="c">; 不存在：出厂域表即最终域表，HMAC 完全不执行</span>
+├─ if (checkDomainRegHmac() != 0) → <b>return 1</b>    <span class="c">; 只比对可写区 ._policy.txt 与 ._hmac.txt</span>
+└─ new CM_SEC_Domain(obj[8], 2)          <span class="c">; 追加内部策略域</span></pre>
+
+<p><b>要点</b>：HMAC 保护的是可写区那份 <code>._policy.txt</code>（设备侧生成的内部策略），<b>与只读分区的出厂域表无关</b>。出厂状态下 <code>._policy.txt</code> 不存在 → <code>isDeviceDomainChanged()</code> 返回 1 → initiate 早退返回 0 → <b>域链表里只有出厂域，且没有任何完整性校验</b>。这就是"设备上没有 <code>._hmac.txt</code>"的真正原因：它属于另一套、通常不触发的机制。</p>
+
+<div class="note">
+<b>替换的完整动作只有三步</b>：① 把自造根证书（CA:TRUE、有效期覆盖设备时钟）以 DER→单行 base64 写进 <code>_certmgt_domain.txt</code> 的 <code>rootcert:</code> 行，保留 <code>domain: / type: / allowinstall: 1</code> 结构；② 包内附<b>由它签发的 leaf</b>（非自签）并签好 <code>EzXApp-Exec-RSA-SHA1</code>；③ 把改过的文件塞回 CG37 分区（重打包 <code>CG37.smg</code> 刷入，或在可写文件系统上 remount 后直写）。<b>不需要碰 <code>._hmac.txt</code></b>，也不需要在设备上算任何 HMAC。
+</div>
+
+<div class="note">
+<b>唯一硬障碍是分区</b>：CG37 是独立镜像、出厂只读。另两条支路：改 <code>libezx-cmseccert.so</code> 的判定代码（无需动数据）；或写一份自己的 <code>._policy.txt</code> + 对应 <code>._hmac.txt</code> 到可写区（密钥 <code>"Motorola Proprietary"</code> 已知、可离线算），让 initiate 走"追加域"分支——同样能满足 <code>allowinstall</code> 判定，且不必重刷分区。
+</div>
+
+<div class="note">
+<b>未实测项（如实标注）</b>：① HMAC 的 key/message 顺序、是否真为 HMAC-SHA1（而非 <code>SHA1(key‖msg)</code>）是按 <code>CM_SEC_SHA1(out, data, key, keylen)</code> 参数推断，无样本可比；② <code>CM_SEC_Domain::parse</code> 对 <code>rootcert:</code> base64 的容错程度未逐条测，换证书时最稳妥是保持与原始条目逐字节同构；③ 真机 <code>$EZX_LOCAL_APP_WRITE_PATH</code> 实际取值未在设备上确认（固件默认 <code>/ezxlocal/download/appwrite/</code>）。
+</div>
+
+<h2>六、这一版 Nolock 到底验不验签</h2>
+<table>
+<tr><th>环节</th><th>本包实测</th><th>后果</th></tr>
+<tr><td>flex 0xA2（install 总闸）</td><td><b style="color:#a33b1e">0</b>（/usr/securesetup/ezx_security.cfg，word5=0x20000000）</td><td>install 在 0x42319760 短路 → <code>mov r0,#1</code></td></tr>
+<tr><td>AM_SecurityManager 构造</td><td>不可达（0x42319A90 之前就返回）</td><td>—</td></tr>
+<tr><td>verifySecurityByInstall / verifySecurity</td><td>不可达</td><td>—</td></tr>
+<tr><td>CM_SEC_VerifyFileSignatureByPathGetAllow</td><td>不可达</td><td>不读 policy，不验证书链</td></tr>
+<tr><td>allowinstall / 域根证书</td><td>不参与安装判定</td><td>锚形同虚设</td></tr>
+<tr><td>J2ME 侧 0xCE / 0xCF（IBP jar/jad 校验）</td><td>也均为 0</td><td>Java 包的 IBP 校验同样关闭</td></tr>
+<tr><td>/usr/securesetup/.policy 完整性件</td><td><code>._policy.txt</code>、<code>._hmac.txt</code>、<code>.timestamp</code> <b>全部缺失</b>（CG37 内只有 _devdomain/_certmgt_domain/_service_ctl 三份裸文本）</td><td><code>checkDomainRegHmac</code> 无 HMAC 可校 → 策略文件本身可被任意改写</td></tr>
+</table>
+
+<div class="note">
+<b>一句话：mpkg 安装这一版不验签，而且不是“验了但放行”，是压根没进校验函数。</b>
+即使把 flex 0xA2 置 1，落到校验器上也还有两个现实问题：① EzX Native 域根（HAB CA 162 签发那张）2020-12-14 已过期，用今天的系统时间做 <code>checkCertValidity</code> 必然失败；② <code>.policy</code> 缺 HMAC/时间戳，域表本身可被随意替换，等于信任锚可现场重写。
+</div>
+
+<h2>七、旁路：J2ME 一套独立的、更“活”的 PKI</h2>
+<p>同在一个 <code>libezxaid</code> 里还有完整的 <code>J2ME_SEC_*</code> 证书引擎（不依赖 cmseccert，走 <code>libezxssl</code> 的 <code>tkt_/cert_/crypto_</code> 原语）：</p>
+<table>
+<tr><th>地址</th><th>大小</th><th>函数</th><th>作用</th></tr>
+<tr><td class="mono">0x42310930</td><td>104 B</td><td class="mono">J2ME_SEC_Certificate::parseCertificate</td><td>cert_ParseCertificate</td></tr>
+<tr><td class="mono">0x42310E74</td><td>568 B</td><td class="mono">J2ME_SEC_CertPath::verifyPath(DomainRootCert&amp;, ...)</td><td>逐级 tkt_CheckCertificateSignature 上溯到域根</td></tr>
+<tr><td class="mono">0x423113F0</td><td>96 B</td><td class="mono">J2ME_SEC_VerifyRootCert</td><td>自签根校验</td></tr>
+<tr><td class="mono">0x423144AC</td><td>488 B</td><td class="mono">J2ME_SEC_Signature::verify(char const*)</td><td>SHA1 + crypto_RSAPublicDecrypt</td></tr>
+<tr><td class="mono">0x423111FC</td><td>500 B</td><td class="mono">J2ME_SEC_SHA1(...)</td><td>对 jar/文件做摘要</td></tr>
+<tr><td class="mono">0x423134DC</td><td>92 B</td><td class="mono">J2ME_SEC_DomainRootCert::isValidForDomain</td><td>根证书 ↔ 域匹配</td></tr>
+<tr><td class="mono">0x42314AA8</td><td>8 B</td><td class="mono">J2ME_SEC_Suite::isTrusted()</td><td>签名链是否落到受信域根（UI 用它决定弹哪个框）</td></tr>
+<tr><td class="mono">0x423152A4</td><td>3060 B</td><td class="mono">J2ME_SEC_Suite::checkSuiteAttr</td><td>解析 JAD/JAR 的 MIDlet-Permissions 等属性</td></tr>
+<tr><td class="mono">0x42314FE4</td><td>296 B</td><td class="mono">J2ME_SEC_Suite::verify(int)</td><td>认证主流程（initiate→genCertPath→verify Certificate→verify Signature→authenticate）</td></tr>
+<tr><td class="mono">0x423164E0 / 0x4231656C</td><td>140 / 360 B</td><td class="mono">J2ME_SEC_Suite::grantPermission / setUntrusted</td><td>受信则按域权限授予，未受信则落到 Untrusted 域</td></tr>
+<tr><td class="mono">0x42313824</td><td>1016 B</td><td class="mono">J2ME_SEC_Permission::parse</td><td>权限串解析（phoneCall / netAccess / messaging / localConn / readData / writeData / location / smartCard / usat…）</td></tr>
+</table>
+<p>安装提示语的证据（libezxaid 的 RID 文本表，文件偏移直接命中）：</p>
+<pre>0x8A348  "J2ME JAID MIDLET FILE KEY !@#$  untrusted  w  META-INF/MANIFEST.MF  .class"
+0x8AA60  "TED_APPLICATION_CONTINUE_TO_INSTALL   Trusted application, continue to install?"
+0x8ADD0  "Untrusted application, continue to install?  TXT_RID_CONTENT_ICON_UNTRUSTED_…"
+<span class="c">am 的详情页标签（CG43\usr\SYSqtapp\am\am 偏移 0x73BF8）："Signer / Domain / Untrusted / Type" → 安装前把签名者与域展示给用户</span></pre>
+<p>结论：Java 侧是“<b>签名可信度 → 展示签名者/域 → 弹框让用户决定 → 按域权限授权</b>”，<b>放行权在用户手里</b>；native mpkg 侧原本是“<b>flex 闸门 → 硬校验 → 失败即 Package invalid</b>”，<b>而闸门在本 build 是关的</b>。</p>
+
+<h2>八、可利用面（按威胁排序）</h2>
+<table>
+<tr><th>#</th><th>面</th><th>说明</th><th>前置条件</th></tr>
+<tr><td>1</td><td><b>mpkg 验签被 flex 位关闭</b></td><td>install 不进校验器，任意签名/无签名 mpkg 不受证书约束（同时也不触发 “Package invalid”）</td><td>固件本身状态，无需动手</td></tr>
+<tr><td>2</td><td><b>域策略无 HMAC 保护</b></td><td><code>._hmac.txt</code>/<code>.timestamp</code> 缺失，<code>_certmgt_domain.txt</code>/<code>_devdomain.txt</code> 可被整份替换（塞入自签根 + allowinstall:1）</td><td>可写 /usr/securesetup（root 或 rw 挂载）</td></tr>
+<tr><td>3</td><td><b>.sc.perm 私钥本地可造</b></td><td><code>hash.dat</code> 不存在时由 gettimeofday+srand+rand 生成 16 B 并 chmod 0777；<code>.sc.perm</code>=20 B SHA1 头 + N×3 B 记录，可自签伪造权限文件</td><td>写 /ezxlocal/download/appwrite</td></tr>
+<tr><td>4</td><td>J2ME “Untrusted” 仅弹窗</td><td>用户可以点“继续”装未受信 Java 包，等于软放行</td><td>用户交互</td></tr>
+<tr><td>5</td><td>EzX Native 域根过期</td><td>2020-12-14 之后，即便闸门打开、签名链完整，<code>checkCertValidity</code> 也会判失败；反之把系统时间拨回 2020 前即可绕过时间维度的判断</td><td>RTC 可设定</td></tr>
+</table>
+
+<h2>九、未闭合项</h2>
+<ul>
+<li><b>返回值 1 的语义</b>：<code>0x42319E80 mov r0,#1</code> 与成功出口共用同一段尾声，同函数另有 0x118/0x10C 两个错误码、0 用于 “设备忙”。因此 flex 0xA2=0 的观感是“<b>静默不做任何安装动作但报告成功</b>”——究竟是“该机型不支持 mpkg 安装”还是编译残留的直通分支，需要真机装一次包看 UI 才能定论（静态层面已确证：<b>校验函数不会被调用</b>）。</li>
+<li><b>flex 0xA2 的业务语义</b>：代码侧只知道它门控整个 install，符号名（SETUP_FLEX_ID_T 枚举）在包内无表可查，暂无法把 0xA2 命名成 “SEC_*_INSTALL”。</li>
+<li><b>install() 的调用者</b>：全盘 ELF 扫描未找到任何 <code>bl</code>/<code>blx</code> 指向该符号（含 am、libezxam、libezxaid 自身），判断为 Qt 信号/虚表间接调用，未继续追 QMetaObject 名字表。</li>
+<li><b>域归属判定已闭合</b>（原“第二道判定”疑问）：不比对域名字符串，而是 <code>getTrustedCert</code> 拿链逐个域试 <code>verifyPath</code>，命中哪个域的 rootcert 就返回那个域（<code>CM_SEC_Domain</code> 拷贝构造，0x41AC3E8C），<code>allowinstall</code> 即取自该域。</li>
+<li><b>实包证书数量已测</b>：Signed_Mscreen_E6_1.2 只带 <code>EzXApp-Certificate-1-1</code> 一张（见 5.5）；代码支持多条（genCertPath 循环 addCert），但手头只有这一个样本，<b>是否还有“带中间 CA 的多证书包”未验证</b>。</li>
+<li><b>有效期已过期（结论级）</b>：域根 2020-12-14、签名密钥 2012-12-14 均已过期；<code>isValid()</code> 会拦。也就是说<b>即便在真机上打开 flex 0xA2，今天也装不上原版签名包</b>——要复现验证必须改系统时间到 2007–2012 之间，或用 5.3 note 里的自造域根方案。</li>
+<li><b>verifySecurityByInstall 的 QDir/insert 具体拼法</b>：entryList 的 nameFilter 与 insert 位置来自 GOT 字符串槽，本轮注解脚本在该 lib 上对 <code>ldr [sl, rN]</code> 变址解析失败（<code>;ERR</code>），包路径拼装细节未逐字节落地。</li>
+</ul>
+
+<h2>十、复现方式</h2>
+<table>
+<tr><th>脚本（工作目录：new-chat）</th><th>作用</th></tr>
+<tr><td class="mono">find_sm_def.py</td><td>全盘扫 ELF，定位 <code>AM_SecurityManager::*</code> 的定义库与地址（结论：libezxam，verifySecurityByInstall=0x41B0FCBC / 1948 B）</td></tr>
+<tr><td class="mono">am3.py &lt;lib&gt; &lt;start&gt; &lt;end&gt;</td><td>通用 ARM 反汇编器：带 .plt 符号名、GOT 槽字符串注解（本报告全部反汇编均出自它）</td></tr>
+<tr><td class="mono">am_install_verify.txt</td><td>0x41B0FCBC–0x41B10458（verifySecurityByInstall）487 行反汇编留档</td></tr>
+<tr><td class="mono">cmsec_allow.txt</td><td>0x41ACEECC–0x41ACF138（CM_SEC_VerifyFileSignatureByPathGetAllow）反汇编留档</td></tr>
+<tr><td class="mono">flex_calls.py / flexname.py / flexval.py</td><td>flex 位调用点清单、getFlexBitFileName 白名单、两位表逐位取值</td></tr>
+<tr><td class="mono">find_flextable.py</td><td>全盘找 [SYS_FLEX_TABLE]（命中 CG37\ezx_security.cfg、CG42\ezx_flexbit.cfg）</td></tr>
+<tr><td class="mono">certmgt4.py</td><td>解析 _certmgt_domain.txt / _devdomain.txt 内嵌根证书（复用 cg37_certs.cert() 的 DER parser）</td></tr>
+<tr><td class="mono">find_install_callers.py</td><td>全盘找 AM_QtPackageManager::install 的直接调用者（结果 0，用于排除直调）</td></tr>
+<tr><td class="mono">symverify.py</td><td>按名批量核对 libezx-cmseccert / libezxaid 的 .dynsym 地址与 size（本报告表格数据来源）</td></tr>
+<tr><td class="mono">aid_strings.py / find_ui_strings.py</td><td>抽 libezxaid 与全盘的签名/域/权限相关字面串（Trusted/Untrusted 提示语的出处）</td></tr>
+</table>
+
+<footer>
+数据基座：CG37 = /usr/securesetup；CG42 = /usr/setup；CG43 = 主 rootfs（/usr/lib/ezx/lib、/usr/SYSqtapp）。<br>
+所有地址为该 build 内已 prelink 的静态虚拟地址（libezxaid 段基 .text 0x422C38A0 / .got 0x4233F8D0；libezxam .text 0x41AEA320 / .rodata 0x41B17F18；libezx-cmseccert .text 0x41ABEEB0；libezxappbase 已 prelink 至 0x41x8xxxx 区间）。
+</footer>
+
+</div>
+</body>
+</html>
